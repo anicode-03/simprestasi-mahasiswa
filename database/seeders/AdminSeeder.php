@@ -13,14 +13,11 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@polije.ac.id'],
-            [
+        User::Create([
             'name' => 'Admin Simprestasi',
             'email' => 'admin@polije.id',
             'password' => Hash::make('AdminSecure123!'),
             'role' => 'admin',
-            'no_hp' => '09894658734',
         ]);
 
         

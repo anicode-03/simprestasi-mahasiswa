@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Prestasi extends Model
 {
@@ -18,7 +20,7 @@ class Prestasi extends Model
         'lokasi',
         'tanggal_pelaksanaan',
         'link_pendukung',
-        'deskripsi',          // pastikan ini ada
+        'deskripsi',          
         'status',
         'catatan_admin',
         'verified_by',
@@ -30,20 +32,21 @@ class Prestasi extends Model
         'verified_at'         => 'datetime',
     ];
 
-    // ─── RELASI ───
+    // RELASI 
+
     public function mahasiswa()
     {
         return $this->belongsTo(Mahasiswa::class);
     }
 
-    public function kategori()
+    public function kategori(): BelongsTo
     {
-        return $this->belongsTo(Kategori::class);
+        return $this->belongsTo(Kategori::class, 'kategori_id');
     }
 
     public function tingkat()
     {
-        return $this->belongsTo(Tingkat::class);
+        return $this->belongsTo(Tingkat::class, 'tingkat_id');
     }
 
     public function capaian()
@@ -60,4 +63,46 @@ class Prestasi extends Model
     {
         return $this->belongsTo(User::class, 'verified_by');
     }
+
+
+    //data pending
+    public function scopePending($query) {
+        return $query->where('status', 'pending');
+    }
+
+    // setujui
+    public function scopeApproved($query) {
+        return $query->where('status', 'disetujui');
+    }
+
+    //tolak
+    public function scopeRejected($query) {
+        return $query->where('status', 'ditolak');
+    }
+
+    //revisi
+    public function scopeRevisi($query) {
+        return $query->where('status', 'revisi');
+    }
+
+    //cek pending
+    public function isPending(): bool {
+        return $this->status === 'pending';
+    }
+
+    //cek setujui
+    public function isApproved(): bool {
+        return $this->status === 'disetujui';
+    }
+
+    //cek tolak
+    public function isRejected(): bool {
+        return $this->status === 'ditolak';
+    }
+
+    //edit
+    public function canBeEdit(): bool {
+        return in_array ($this->status, ['pending', 'revisi']);
+    }
+
 }

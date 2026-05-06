@@ -18,12 +18,12 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // Menggunakan role dari field 'role' atau method helper
-        if ($user->role === 'admin' || (method_exists($user, 'isAdmin') && $user->isAdmin())) {
+        // Tambahkan pengPecekan jika user tidak null
+        if ($user && ($user->role === 'admin' || (method_exists($user, 'isAdmin') && $user->isAdmin()))) {
             return $this->adminDashboard();
         }
 
-        if ($user->role === 'mahasiswa' || (method_exists($user, 'isMahasiswa') && $user->isMahasiswa())) {
+        if ($user && ($user->role === 'mahasiswa' || (method_exists($user, 'isMahasiswa') && $user->isMahasiswa()))) {
             return $this->mahasiswaDashboard();
         }
 
@@ -35,8 +35,16 @@ class DashboardController extends Controller
      */
     private function adminDashboard()
     {
-        // Anda bisa menambahkan count data untuk statistik admin di sini
-        return view('admin.dashboard');
+        // Menambahkan data statistik agar dashboard tidak kosong/error
+        $stats = [
+            'total_prestasi' => Prestasi::count(),
+            'pending'        => Prestasi::where('status', 'pending')->count(),
+            'disetujui'      => Prestasi::where('status', 'disetujui')->count(),
+            'ditolak'        => Prestasi::where('status', 'ditolak')->count(),
+            'revisi'         => Prestasi::where('status', 'revisi')->count(),
+        ];
+
+        return view('admin.dashboard', compact('stats'));
     }
 
     /**
@@ -44,22 +52,35 @@ class DashboardController extends Controller
      */
     private function mahasiswaDashboard()
     {
-        $user = Auth::user()->load('mahasiswa');
+        $user     = Auth::user()->load('mahasiswa');
 
-        // 1. AMBIL DATA MASTER (WAJIB ADA agar form tidak error 'Undefined variable')
+        // Cek apakah relasi mahasiswa ada untuk mencegah error 'id on null'
+        if (!$user->mahasiswa) {
+            return view('dashboard')->with('error', 'Profil mahasiswa belum dibuat. Silakan hubungi admin atau lengkapi profil.');
+        }
+
         $kategori = Kategori::all();
-        $tingkat = Tingkat::all();
-        $capaian = Capaian::all();
+        $tingkat  = Tingkat::all();
+        $capaian  = Capaian::all();
 
-        // 2. Ambil prestasi milik mahasiswa (eager loading untuk performa)
-        // Di dalam mahasiswaDashboard()
-        $prestasi = Prestasi::with(['kategori', 'tingkat', 'capaian'])
+        $query = Prestasi::with(['kategori', 'tingkat', 'capaian'])
             ->where('mahasiswa_id', $user->mahasiswa->id)
-            ->latest()
-            ->paginate(10); // Pakai paginate, angka 10 artinya 10 data per halaman
+            ->latest();
 
-        // 3. Kirim ke view (Pastikan variabel $kategori dikirim ke view)
-        return view('mahasiswa.dashboard', compact('user', 'prestasi', 'kategori', 'tingkat', 'capaian'));
+        // Dashboard: ambil 5 terbaru saja (tanpa pagination)
+        $prestasiDashboard = (clone $query)->limit(5)->get();
+
+        // History tab: paginate penuh
+        $prestasi = (clone $query)->paginate(10);
+
+        return view('mahasiswa.dashboard', compact(
+            'user',
+            'prestasi',
+            'prestasiDashboard',
+            'kategori',
+            'tingkat',
+            'capaian'
+        ));
     }
 
     /**

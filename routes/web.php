@@ -30,20 +30,21 @@ Route::middleware('auth')->group(function () {
     });
 
     // ─── MAHASISWA ───
-    // Pindahkan ini ke DALAM group mahasiswa di web.php
+    
     Route::middleware(['role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/prestasi', [PrestasiController::class, 'store'])->name('prestasi.store');
 
-        // Tambahkan ini di sini agar 'mahasiswa.prestasi.show' TERSEDIA
         Route::get('/prestasi/{id}', [PrestasiController::class, 'show'])->name('prestasi.show');
+        Route::put('/prestasi/{id}', [PrestasiController::class, 'update'])->name('prestasi.update');
+
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     });
 
     // ─── ROUTE SHOW (bisa diakses mahasiswa & admin) ───
-    // Diletakkan di luar grup agar named route 'prestasi.show' tersedia global
+    
     Route::get('/prestasi/{id}', [PrestasiController::class, 'show'])->name('prestasi.show');
 
     // ─── RESOURCE LAINNYA ───

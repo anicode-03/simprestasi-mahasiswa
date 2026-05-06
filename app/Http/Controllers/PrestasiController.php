@@ -7,9 +7,13 @@ use App\Models\Kategori;
 use App\Models\Tingkat;
 use App\Models\Capaian;
 use App\Models\BuktiPrestasi;
+use App\Mail\PrestasiStatusChanged;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+
 
 class PrestasiController extends Controller
 {
@@ -36,6 +40,7 @@ class PrestasiController extends Controller
 
         return view('mahasiswa.dashboard', compact('prestasi', 'kategori', 'tingkat', 'capaian'));
     }
+
 
     public function store(Request $request)
     {
@@ -95,9 +100,12 @@ class PrestasiController extends Controller
 
         return redirect()->back()->with([
             'success' => 'Prestasi berhasil diajukan!',
-            'last_section' => 'pengajuan' // Tambahkan penanda ini
+            'last_section' => 'pengajuan' 
         ]);
     }
+
+
+
 
     public function show(int $id)
     {
@@ -106,7 +114,7 @@ class PrestasiController extends Controller
             'kategori',
             'tingkat',
             'capaian',
-            'buktis',           // relasi ke tabel bukti_prestasi
+            'buktis',           
             'verifier',
         ])->findOrFail($id);
 
@@ -115,9 +123,88 @@ class PrestasiController extends Controller
         return view('mahasiswa.prestasi.show', compact('prestasi'));
     }
 
+
+
+    //mahasiswa
+    public function update(Request $request, int $id) {
+        
+        $prestasi = Prestasi::findOrFail($id);
+
+        $this->authorizeOwner($prestasi);
+
+        if (!$prestasi->canBeEdit()) {
+            return back()->with('error', 'Prestasi sudah diverifikasi dan tidak dapat diubah.');
+        }
+
+        $request->validate([
+            'nama_kompetisi'    => 'required|string|max:255',
+            'penyelenggara'     => 'required|string|max:255',
+            'kategori_id'       => 'required|exists:kategoris,id',
+            'tingkat_id'        => 'required|exists:tingkats,id',
+            'capaian_id'        => 'required|exists:capaians,id',
+            'tanggal'           => 'required|date',
+            'dosen'             => 'nullable|string|max:255',
+            'lokasi'            => 'nullable|string|max:255',
+            'link_pendukung'    => 'nullable|url|max:255',
+            'deskripsi'         => 'nullable|string|max:1000',
+            'file_sertifikat.*' => 'nullable|file|mimes:pdf|max:5120',
+            'file_foto.*'       => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+        
+        $prestasi->update([
+            'kategori_id'         => $request->kategori_id,
+            'tingkat_id'          => $request->tingkat_id,
+            'capaian_id'          => $request->capaian_id,
+            'nama_kompetisi'      => $request->nama_kompetisi,
+            'penyelenggara'       => $request->penyelenggara,
+            'dosen_pembimbing'    => $request->dosen,
+            'lokasi'              => $request->lokasi,
+            'tanggal_pelaksanaan' => $request->tanggal,
+            'link_pendukung'      => $request->link_pendukung,
+            'deskripsi'           => $request->deskripsi,
+        ]);
+
+        if ($request->hasFile('file_sertifikat')) {
+            foreach ($request->file('file_sertifikat') as $file) {
+                $path = $file->store('bukti/sertifikat', 'public');
+                BuktiPrestasi::create([
+                    'prestasi_id' => $prestasi->id,
+                    'file_path' =>$path,
+                    'tipe_file' => 'sertifikat',
+                ]);
+            }
+        }
+
+        if ($request->hasFile('file_foto')) {
+            foreach ($request->file('file_foto') as $file) {
+                $path = $file->store('bukti/foto', 'public');
+                BuktiPrestasi::create([
+                    'prestasi_id' => $prestasi->id,
+                    'file_path' => $path,
+                    'tipe_file' => 'foto',
+                ]);
+            }
+        }
+        return back()->with('success', 'Prestasi berhasil diperbarui.');
+    }
+
+
+
+
+
+
+
     public function approve(int $id)
     {
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Hanya admin yang dapat menyetujui prestasi.');
+        }
+
         $prestasi = Prestasi::findOrFail($id);
+
+        if ($prestasi->status != 'pending') {
+            return back()->with('error', 'Prestasi sudah disetujui');
+        }
 
         $prestasi->update([
             'status'      => 'disetujui',
@@ -125,8 +212,14 @@ class PrestasiController extends Controller
             'verified_at' => now(),
         ]);
 
+        Mail::to($prestasi->mahasiswa->user->email)
+            ->send(new PrestasiStatusChanged($prestasi));
+
         return back()->with('success', 'Prestasi disetujui.');
     }
+
+
+
 
     public function reject(Request $request, int $id)
     {
@@ -143,8 +236,15 @@ class PrestasiController extends Controller
             'verified_at'   => now(),
         ]);
 
+        Mail::to($prestasi->mahasiswa->user->email)
+            ->send(new PrestasiStatusChanged($prestasi));
+
         return back()->with('success', 'Prestasi ditolak.');
+
     }
+
+
+
 
     public function revisi(Request $request, int $id)
     {
@@ -161,8 +261,14 @@ class PrestasiController extends Controller
             'verified_at'   => now(),
         ]);
 
+        Mail::to($prestasi->mahasiswa->user->email)
+            ->send(new PrestasiStatusChanged($prestasi));
+
         return back()->with('success', 'Prestasi dikembalikan untuk revisi.');
     }
+
+
+
 
     private function authorizeOwner(Prestasi $prestasi)
     {
@@ -170,5 +276,24 @@ class PrestasiController extends Controller
         if ($user->role === 'mahasiswa' && $prestasi->mahasiswa_id !== $user->mahasiswa->id) {
             abort(403, 'Anda tidak memiliki akses ke data ini.');
         }
+    }
+
+
+    public function pending() {
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Hanya admin yang dapat mengakss halaman ini.');
+        }
+
+        $prestasis = Prestasi::with([
+            'mahasiswa.user',
+            'kategori',
+            'tingkat',
+            'capaian',
+        ])
+        ->where('status', 'pending')
+        ->latest()
+        ->paginate(10);
+
+        return view('admin.prestasi.pending', compact('prestasis'));   
     }
 }

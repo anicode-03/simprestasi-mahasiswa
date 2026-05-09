@@ -24,10 +24,10 @@ return new class extends Migration
             // Detail Kompetisi (Sesuai Form)
             $table->string('nama_kompetisi');
             $table->string('penyelenggara');
-            $table->string('dosen_pembimbing')->nullable(); // Tambahan
-            $table->string('lokasi')->nullable();           // Tambahan
-            $table->date('tanggal_pelaksanaan')->nullable(); // Tambahan
-            $table->string('link_pendukung')->nullable();   // Tambahan
+            $table->string('dosen_pembimbing')->nullable(); 
+            $table->string('lokasi')->nullable();           
+            $table->date('tanggal_pelaksanaan')->nullable(); 
+            $table->string('link_pendukung')->nullable();   
             $table->text('deskripsi')->nullable();
 
             // Status & Verifikasi

@@ -13,7 +13,7 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
+        User::Create([
             'name' => 'Admin Simprestasi',
             'email' => 'admin@polije.id',
             'password' => Hash::make('AdminSecure123!'),
@@ -22,6 +22,6 @@ class AdminSeeder extends Seeder
 
         
 
-        $this->command->info('Admin berhasil dibuat!');
+        $this->command->info('AdminSeeder selesai!');
     }
 }

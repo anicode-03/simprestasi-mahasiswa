@@ -21,7 +21,7 @@ class DashboardController extends Controller
             return $this->adminDashboard();
         }
 
-        if ($user->role === 'mahasiswa' || (method_exists($user, 'isMahasiswa') && $user->isMahasiswa())) {
+        if ($user && ($user->role === 'mahasiswa' || (method_exists($user, 'isMahasiswa') && $user->isMahasiswa()))) {
             return $this->mahasiswaDashboard();
         }
 
@@ -73,8 +73,8 @@ class DashboardController extends Controller
     {
         $user = Auth::user()->load('mahasiswa');
         $kategori = Kategori::all();
-        $tingkat = Tingkat::all();
-        $capaian = Capaian::all();
+        $tingkat  = Tingkat::all();
+        $capaian  = Capaian::all();
 
         if (!$user->mahasiswa) {
             return redirect()->route('profile.edit')->with('error', 'Lengkapi data mahasiswa terlebih dahulu');
@@ -143,3 +143,4 @@ class DashboardController extends Controller
         return back()->with('pengaturan_success', 'Profil berhasil diperbarui');
     }
 }
+

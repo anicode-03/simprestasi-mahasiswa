@@ -1,4 +1,3 @@
-{{-- resources/views/admin/partials/tab-data-prestasi.blade.php --}}
 <section id="dataprestasiTab" class="hidden space-y-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -18,12 +17,11 @@
         </div>
     </div>
 
-    {{-- Filter Bar --}}
+    <!-- Filter Bar -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-4">
         <div class="relative flex-1">
             <span class="absolute inset-y-0 left-4 flex items-center text-slate-400"><i class="fas fa-search text-xs"></i></span>
-            <input type="text" id="searchFilter" placeholder="Cari berdasarkan Nama atau NIM..."
-                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all">
+            <input type="text" id="searchFilter" placeholder="Cari berdasarkan Nama atau NIM..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all">
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <select id="jurusanFilterPrestasi" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all min-w-[140px]">
@@ -75,7 +73,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100" id="prestasiTableBody">
-                    {{-- Rendered by JavaScript --}}
+                    <!-- JS generated -->
                 </tbody>
             </table>
             <div id="noData" class="hidden p-16 text-center">

@@ -4,9 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SIMPRESMA POLIJE | Dashboard Mahasiswa</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
@@ -25,7 +28,6 @@
             color: #1e293b;
         }
 
-        /* ===== SIDEBAR ===== */
         .sidebar {
             background-color: #1e3a8a;
         }
@@ -66,14 +68,12 @@
             box-shadow: 15px -15px 0 white;
         }
 
-        /* ===== UNIFIED CARD STYLE (mengikuti pengaturan) ===== */
         .card {
             background: #ffffff;
             border-radius: var(--card-radius);
             border: var(--card-border);
         }
 
-        /* ===== PROFILE CARD ===== */
         .profile-card {
             background: #ffffff;
             border-radius: var(--card-radius);
@@ -100,7 +100,6 @@
             justify-content: center;
         }
 
-        /* ===== ACHIEVEMENT CARD ===== */
         .achievement-card {
             background: #ffffff;
             border-radius: var(--card-radius);
@@ -136,7 +135,6 @@
             border-radius: 10px;
         }
 
-        /* ===== BADGE ===== */
         .badge-rank {
             padding: 4px 12px;
             border-radius: 20px;
@@ -160,12 +158,11 @@
             color: #9a3412;
         }
 
-        /* ===== TOAST ===== */
         #toast-container {
             position: fixed;
             bottom: 28px;
             right: 28px;
-            z-index: 9999;
+            z-index: 99999;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -229,6 +226,7 @@
                 opacity: 0;
                 transform: translateX(30px) scale(0.95);
             }
+
             to {
                 opacity: 1;
                 transform: translateX(0) scale(1);
@@ -240,13 +238,13 @@
                 opacity: 1;
                 transform: translateX(0) scale(1);
             }
+
             to {
                 opacity: 0;
                 transform: translateX(30px) scale(0.95);
             }
         }
 
-        /* ===== FIELD ERROR ===== */
         .field-error {
             font-size: 11px;
             color: #dc2626;
@@ -274,7 +272,6 @@
             border-color: #86efac !important;
         }
 
-        /* ===== SPINNER ===== */
         .btn-spinner {
             width: 16px;
             height: 16px;
@@ -291,13 +288,11 @@
             }
         }
 
-        /* ===== DRAG DROP ===== */
         .upload-zone.dragover {
             border-color: #3b82f6 !important;
             background: #eff6ff !important;
         }
 
-        /* ===== CONFIRM MODAL ===== */
         #confirm-modal {
             position: fixed;
             inset: 0;
@@ -331,7 +326,6 @@
             transform: scale(1);
         }
 
-        /* ===== AVATAR MODAL ===== */
         #avatar-modal .modal-inner {
             background: white;
             border-radius: var(--card-radius);
@@ -346,7 +340,6 @@
             box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.2);
         }
 
-        /* ===== ANIMATIONS ===== */
         .section-transition {
             animation: fadeSlideIn 0.25s ease forwards;
         }
@@ -356,6 +349,7 @@
                 opacity: 0;
                 transform: translateY(8px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -367,6 +361,7 @@
                 opacity: 0;
                 transform: translateY(10px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -377,7 +372,18 @@
             animation: fadeIn 0.5s ease-out forwards;
         }
 
-        /* ===== PASSWORD STRENGTH ===== */
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
         #pw-strength-bar {
             height: 4px;
             border-radius: 4px;
@@ -385,7 +391,6 @@
             width: 0%;
         }
 
-        /* ===== SCROLL ===== */
         .custom-scroll::-webkit-scrollbar {
             width: 6px;
         }
@@ -394,37 +399,458 @@
             background: #e2e8f0;
             border-radius: 10px;
         }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: #1e3a8a;
+            box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.08);
+            background: white;
+        }
+
+        select.form-input {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+
+        .detail-section-title {
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .detail-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .file-card-edit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            transition: all 0.2s;
+        }
+
+        .file-card-edit:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .file-card-edit .remove-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #ef4444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            border: none;
+        }
+
+        .file-card-edit .remove-btn:hover {
+            background: #ef4444;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .photo-card-edit {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .photo-card-edit:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.1);
+        }
+
+        .photo-card-edit img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-card-edit .remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .photo-card-edit:hover .remove-btn {
+            opacity: 1;
+        }
+
+        .photo-card-edit .new-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 18px;
+            height: 18px;
+            background: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        .photo-card-edit .new-badge i {
+            color: white;
+            font-size: 7px;
+        }
+
+        .upload-zone {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-zone:hover {
+            transform: translateY(-1px);
+        }
+
+        .upload-zone.dragover {
+            border-color: #3b82f6 !important;
+            background: #eff6ff !important;
+        }
+
+        .info-box {
+            padding: 14px 18px;
+            border-radius: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .info-box-warning {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+
+        .info-box-info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+
+        .history-row-revisi {
+            border-left: 4px solid #f59e0b;
+            background-color: rgba(254, 243, 199, 0.1);
+        }
+
+        .history-row-ditolak {
+            border-left: 4px solid #ef4444;
+            background-color: rgba(254, 226, 226, 0.1);
+        }
+
+        .history-row-disetujui {
+            border-left: 4px solid #10b981;
+            background-color: rgba(220, 252, 231, 0.1);
+        }
+
+        /* ===== MODAL STYLES (TIDAK FULL SCREEN) ===== */
+        #modalCatatanDetail,
+        #modalUpdatePrestasi,
+        #modal-edit-prestasi {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 9999 !important;
+            margin: 0 !important;
+            padding: 20px !important;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(8px);
+        }
+
+        #modalCatatanDetail.hidden,
+        #modalUpdatePrestasi.hidden,
+        #modal-edit-prestasi.hidden {
+            display: none !important;
+        }
+
+        #modalCatatanDetail:not(.hidden),
+        #modalUpdatePrestasi:not(.hidden),
+        #modal-edit-prestasi:not(.hidden) {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        /* Modal Catatan - Ukuran kecil */
+        #modalCatatanDetail .modal-box {
+            background: white;
+            border-radius: 28px;
+            width: 90%;
+            max-width: 480px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+            animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Modal Update - Ukuran sedang (800px) */
+        #modalUpdatePrestasi .modal-container {
+            position: relative;
+            width: 95%;
+            max-width: 800px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 28px;
+            z-index: 1;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Gradient top bar */
+        #modalUpdatePrestasi .gradient-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, #2563eb, #4f46e5, #1e40af);
+            z-index: 10;
+        }
+
+        /* Modal Edit */
+        #modal-edit-prestasi .modal-box {
+            position: relative;
+            width: 95%;
+            max-width: 900px;
+            max-height: 85vh;
+            background: white;
+            border-radius: 28px;
+            z-index: 1;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Scroll area untuk modal update */
+        #modalUpdatePrestasi .modal-scroll {
+            flex: 1;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        #modalUpdatePrestasi .modal-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        #modalUpdatePrestasi .modal-scroll::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+
+        #modalUpdatePrestasi .modal-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #modalCatatanDetail .modal-box {
+                width: 95%;
+                max-width: 95%;
+                border-radius: 24px;
+            }
+
+            #modalUpdatePrestasi .modal-container,
+            #modal-edit-prestasi .modal-box {
+                width: 100%;
+                max-width: 100%;
+                max-height: 90vh;
+                border-radius: 24px;
+            }
+
+            .profile-card {
+                margin-top: 60px;
+                padding: 60px 20px 20px 20px;
+            }
+
+            .profile-img-container {
+                width: 120px;
+                height: 120px;
+                top: -60px;
+            }
+
+            .card {
+                border-radius: 24px;
+            }
+
+            .photo-card-edit {
+                width: 56px;
+                height: 56px;
+            }
+        }
+
+        /* Fix overflow */
+        main,
+        #pengajuan-section,
+        #subtab-history {
+            overflow: visible !important;
+        }
+
+        @media print {
+
+            .sidebar,
+            #toast-container,
+            .btn-action {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #e2e8f0;
+            }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        :focus-visible {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Modal Preview Gambar */
+        #imgPreviewModal {
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.2s ease;
+        }
+
+        #imgPreviewModal img {
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        #imgPreviewModal .preview-close-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
     </style>
 </head>
 
 <body class="flex min-h-screen">
 
-    {{-- TOAST --}}
-    @include('mahasiswa.partials.toast')
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[99999] space-y-3" aria-live="polite" aria-atomic="true">
+    </div>
 
-    {{-- CONFIRM MODAL --}}
     @include('mahasiswa.partials.confirm-modal')
-
-    {{-- AVATAR MODAL --}}
     @include('mahasiswa.partials.avatar')
-
-    {{-- SIDEBAR --}}
     @include('mahasiswa.partials.sidebar')
 
-    <!-- MAIN CONTENT -->
-    <main class="ml-[5px] flex-1 p-10 h-screen flex flex-col gap-8 min-h-0">
+    <main class="ml-[5px] flex-1 p-10 h-screen flex flex-col gap-8 min-h-0" style="overflow: visible;">
 
-        {{-- HEADER --}}
         @include('mahasiswa.partials.header')
-
-        {{-- SECTIONS --}}
         @yield('sections')
 
     </main>
 
-    {{-- SCRIPTS --}}
+    @stack('modals')
     @include('mahasiswa.partials.scripts')
-
+    @stack('scripts')
 </body>
 
 </html>

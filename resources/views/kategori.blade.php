@@ -3,7 +3,7 @@
 @section('content')
     <main class="flex-1 max-w-7xl mx-auto w-full px-4 py-12">
 
-        <!-- Bagian Eksplorasi Pencapaian (Update Sesuai Permintaan) -->
+        <!-- Bagian Eksplorasi Pencapaian -->
         <div class="text-center mb-12">
             <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight mb-4">
                 <span class="text-black">GALERI</span>
@@ -13,7 +13,7 @@
                 prestasi mahasiswa Politeknik Negeri Jember yang telah mengukir nama di kancah Nasional maupun
                 Internasional.</p>
 
-            <!-- Search Bar Baru -->
+            <!-- Search Bar -->
             <div class="mt-8 max-w-2xl mx-auto">
                 <div
                     class="flex items-center bg-white border-2 border-gray-100 rounded-2xl px-6 py-4 transition-all duration-300 shadow-sm focus-within:border-[#1e3a8a] focus-within:shadow-md">
@@ -41,24 +41,24 @@
                         class="cat-btn px-8 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-[#1e3a8a] transition-all">Non-Akademik</button>
                 </div>
             </div>
-            <div id="resultCount" class="text-[10px] font-black text-blue-400 uppercase tracking-[0.2em] mt-2">Menampilkan 0
-                Prestasi</div>
+            <div id="resultCount" class="text-[10px] font-black text-blue-400 uppercase tracking-[0.2em] mt-2">Menampilkan <span id="countNumber">0</span> Prestasi</div>
         </div>
 
-        {{-- GRID PRESTASI TERBARU --}}
+        {{-- GRID PRESTASI --}}
         <div class="max-w-7xl mx-auto px-4 -mt-2">
-            <div id="prestasiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
-            @include('components.popup')
+            <div id="prestasiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {{-- Diisi oleh JavaScript --}}
+            </div>
         </div>
 
         <div class="flex justify-between items-center mt-8">
-            <button onclick="showAlert('Halaman Sebelumnya')"
+            <button onclick="prevPage()"
                 class="bg-[#00c2cb] text-white px-6 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition shadow-md">
-                Previous
+                <i class="fas fa-chevron-left mr-2"></i> Previous
             </button>
-            <button onclick="showAlert('Halaman Berikutnya')"
+            <button onclick="nextPage()"
                 class="bg-[#3b82f6] text-white px-6 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition shadow-md">
-                Next
+                Next <i class="fas fa-chevron-right ml-2"></i>
             </button>
         </div>
     </main>

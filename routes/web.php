@@ -8,12 +8,83 @@ use App\Http\Controllers\PrestasiController;
 use App\Http\Controllers\VerifikasiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\HomeController;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('welcome');
-
+Route::get('/', [HomeController::class, 'index'])->name('welcome');
 Route::get('/kontak', [KontakController::class, 'index'])->name('kontak.index');
+
+// ✅ API ROUTES - HARUS DI SINI (SEBELUM ROUTE DENGAN PARAMETER {id})
+Route::get('/api/prestasi/all', function () {
+    $prestasi = \App\Models\Prestasi::with([
+        'mahasiswa.user',
+        'kategori',
+        'tingkat',
+        'capaian',
+        'buktis'
+    ])->where('status', 'disetujui')
+    ->latest()
+    ->get()
+    ->map(function ($item) {
+        $firstImage = $item->buktis->firstWhere('tipe_file', 'foto') ?? $item->buktis->first();
+        
+        return [
+            'id' => $item->id,
+            'nama' => $item->mahasiswa->user->name ?? '-',
+            'nim' => $item->mahasiswa->nim ?? '-',
+            'prodi' => $item->mahasiswa->prodi ?? $item->mahasiswa->jurusan ?? '-',
+            'angkatan' => $item->mahasiswa->angkatan ?? '',
+            'nama_kompetisi' => $item->nama_kompetisi,
+            'penyelenggara' => $item->penyelenggara,
+            'kategori' => $item->kategori->nama_kategori ?? '-',
+            'tingkat' => $item->tingkat->nama_tingkat ?? '-',
+            'capaian' => $item->capaian->nama_capaian ?? '-',
+            'tahun' => $item->tanggal_pelaksanaan ? $item->tanggal_pelaksanaan->format('Y') : '-',
+            'images' => $item->buktis->map(function ($b) {
+                $ext = strtolower(pathinfo($b->file_path, PATHINFO_EXTENSION));
+                return [
+                    'url' => asset('storage/' . str_replace('\\', '/', $b->file_path)),
+                    'ext' => $ext,
+                    'tipe_file' => $b->tipe_file,
+                ];
+            }),
+        ];
+    });
+
+    return response()->json($prestasi);
+})->name('api.prestasi.all');
+
+Route::get('/prestasi/{id}/detail-public', function ($id) {
+    $prestasi = \App\Models\Prestasi::with([
+        'mahasiswa.user',
+        'kategori',
+        'tingkat',
+        'capaian',
+        'buktis'
+    ])->where('status', 'disetujui')->findOrFail($id);
+
+    return response()->json([
+        'id'                 => $prestasi->id,
+        'nama_kompetisi'     => $prestasi->nama_kompetisi,
+        'penyelenggara'      => $prestasi->penyelenggara,
+        'tanggal_pelaksanaan' => optional($prestasi->tanggal_pelaksanaan)->format('d F Y'),
+        'lokasi'             => $prestasi->lokasi ?? '-',
+        'dosen_pembimbing'   => $prestasi->dosen_pembimbing ?? '-',
+        'deskripsi'          => $prestasi->deskripsi ?? '-',
+        'tingkat'            => $prestasi->tingkat->nama_tingkat ?? '-',
+        'capaian'            => $prestasi->capaian->nama_capaian ?? '-',
+        'kategori'           => $prestasi->kategori->nama_kategori ?? '-',
+        'nama'               => $prestasi->mahasiswa->user->name ?? '-',
+        'nim'                => $prestasi->mahasiswa->nim ?? '-',
+        'prodi'              => $prestasi->mahasiswa->prodi ?? $prestasi->mahasiswa->jurusan ?? '-',
+        'buktis'             => $prestasi->buktis->map(fn($b) => [
+            'file_path' => asset('storage/' . str_replace('\\', '/', $b->file_path)),
+            'tipe_file' => $b->tipe_file,
+        ]),
+    ]);
+})->name('prestasi.detail.public');
+
+// ✅ KATEGORI ROUTE
+Route::get('/kategori', [KategoriController::class, 'index'])->name('kategori');
 
 Route::middleware('auth')->group(function () {
 
@@ -24,33 +95,31 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/verifikasi', [VerifikasiController::class, 'index'])->name('verifikasi.index');
         Route::patch('/verifikasi/{id}', [VerifikasiController::class, 'update'])->name('verifikasi.update');
+        Route::delete('/verifikasi/{id}', [VerifikasiController::class, 'destroy'])->name('verifikasi.destroy');
+        Route::get('/verifikasi/data', [VerifikasiController::class, 'getPendingData'])->name('verifikasi.data');
+        Route::get('/verifikasi/count', [VerifikasiController::class, 'getPendingCount'])->name('verifikasi.count');
+        Route::get('/verifikasi/{id}/detail', [VerifikasiController::class, 'detail'])->name('verifikasi.detail');
         Route::post('/prestasi/{id}/approve', [PrestasiController::class, 'approve'])->name('prestasi.approve');
         Route::post('/prestasi/{id}/reject', [PrestasiController::class, 'reject'])->name('prestasi.reject');
         Route::post('/prestasi/{id}/revisi', [PrestasiController::class, 'revisi'])->name('prestasi.revisi');
     });
 
     // ─── MAHASISWA ───
-    // Pindahkan ini ke DALAM group mahasiswa di web.php
     Route::middleware(['role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/prestasi', [PrestasiController::class, 'store'])->name('prestasi.store');
-
-        // Tambahkan ini di sini agar 'mahasiswa.prestasi.show' TERSEDIA
         Route::get('/prestasi/{id}', [PrestasiController::class, 'show'])->name('prestasi.show');
-
+        Route::get('/prestasi/{id}/edit', [PrestasiController::class, 'edit'])->name('prestasi.edit');
+        Route::put('/prestasi/{id}', [PrestasiController::class, 'update'])->name('prestasi.update');
+        Route::delete('/prestasi/{id}', [PrestasiController::class, 'destroy'])->name('prestasi.destroy');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     });
 
-    // ─── ROUTE SHOW (bisa diakses mahasiswa & admin) ───
-    // Diletakkan di luar grup agar named route 'prestasi.show' tersedia global
     Route::get('/prestasi/{id}', [PrestasiController::class, 'show'])->name('prestasi.show');
-
-    // ─── RESOURCE LAINNYA ───
     Route::resource('kategori', KategoriController::class);
     Route::resource('tingkat_prestasi', TingkatPrestasiController::class);
-    Route::resource('prestasi', PrestasiController::class)
-        ->except(['store', 'show']); // show & store sudah didefinisikan manual
+    Route::resource('prestasi', PrestasiController::class)->except(['store', 'show']);
 });
 
 require __DIR__ . '/auth.php';

@@ -93,9 +93,10 @@ class PrestasiController extends Controller
             }
         }
 
+        // ✅ Session key khusus pengajuan
         return redirect()->back()->with([
-            'success' => 'Prestasi berhasil diajukan!',
-            'last_section' => 'pengajuan' // Tambahkan penanda ini
+            'pengajuan_success' => 'Prestasi berhasil diajukan! Menunggu verifikasi admin.',
+            'last_section' => 'pengajuan'
         ]);
     }
 
@@ -106,7 +107,7 @@ class PrestasiController extends Controller
             'kategori',
             'tingkat',
             'capaian',
-            'buktis',           // relasi ke tabel bukti_prestasi
+            'buktis',
             'verifier',
         ])->findOrFail($id);
 
@@ -125,7 +126,7 @@ class PrestasiController extends Controller
             'verified_at' => now(),
         ]);
 
-        return back()->with('success', 'Prestasi disetujui.');
+        return back()->with('verifikasi_success', 'Prestasi berhasil disetujui.');
     }
 
     public function reject(Request $request, int $id)
@@ -143,7 +144,7 @@ class PrestasiController extends Controller
             'verified_at'   => now(),
         ]);
 
-        return back()->with('success', 'Prestasi ditolak.');
+        return back()->with('verifikasi_success', 'Prestasi telah ditolak.');
     }
 
     public function revisi(Request $request, int $id)
@@ -161,7 +162,116 @@ class PrestasiController extends Controller
             'verified_at'   => now(),
         ]);
 
-        return back()->with('success', 'Prestasi dikembalikan untuk revisi.');
+        return back()->with('verifikasi_success', 'Prestasi dikembalikan untuk revisi.');
+    }
+
+    public function edit(int $id)
+    {
+        $prestasi = Prestasi::with(['kategori', 'tingkat', 'capaian', 'buktis'])->findOrFail($id);
+        $this->authorizeOwner($prestasi);
+
+        return response()->json($prestasi);
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $prestasi = Prestasi::findOrFail($id);
+        $this->authorizeOwner($prestasi);
+
+        $request->validate([
+            'nama_kompetisi'    => 'required|string|max:255',
+            'penyelenggara'     => 'required|string|max:255',
+            'kategori_id'       => 'required|exists:kategoris,id',
+            'tingkat_id'        => 'required|exists:tingkats,id',
+            'capaian_id'        => 'required|exists:capaians,id',
+            'tanggal'           => 'required|date',
+            'dosen'             => 'nullable|string|max:255',
+            'lokasi'            => 'nullable|string|max:255',
+            'link_pendukung'    => 'nullable|url|max:255',
+            'deskripsi'         => 'nullable|string|max:1000',
+            'file_sertifikat.*' => 'nullable|file|mimes:pdf|max:5120',
+            'file_foto.*'       => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
+        // Update data prestasi
+        $prestasi->update([
+            'kategori_id'         => $request->kategori_id,
+            'tingkat_id'          => $request->tingkat_id,
+            'capaian_id'          => $request->capaian_id,
+            'nama_kompetisi'      => $request->nama_kompetisi,
+            'penyelenggara'       => $request->penyelenggara,
+            'dosen_pembimbing'    => $request->dosen,
+            'lokasi'              => $request->lokasi,
+            'tanggal_pelaksanaan' => $request->tanggal,
+            'link_pendukung'      => $request->link_pendukung,
+            'deskripsi'           => $request->deskripsi,
+            'status'              => 'pending',
+        ]);
+
+        // Handle file yang dihapus
+        if ($request->has('delete_files')) {
+            foreach ($request->delete_files as $fileId) {
+                $bukti = BuktiPrestasi::find($fileId);
+                if ($bukti) {
+                    if (Storage::disk('public')->exists($bukti->file_path)) {
+                        Storage::disk('public')->delete($bukti->file_path);
+                    }
+                    $bukti->delete();
+                }
+            }
+        }
+
+        // Upload file sertifikat baru
+        if ($request->hasFile('file_sertifikat')) {
+            foreach ($request->file('file_sertifikat') as $file) {
+                $path = $file->store('bukti/sertifikat', 'public');
+                BuktiPrestasi::create([
+                    'prestasi_id' => $prestasi->id,
+                    'file_path'   => $path,
+                    'tipe_file'   => 'sertifikat',
+                ]);
+            }
+        }
+
+        // Upload file foto baru
+        if ($request->hasFile('file_foto')) {
+            foreach ($request->file('file_foto') as $file) {
+                $path = $file->store('bukti/foto', 'public');
+                BuktiPrestasi::create([
+                    'prestasi_id' => $prestasi->id,
+                    'file_path'   => $path,
+                    'tipe_file'   => 'foto',
+                ]);
+            }
+        }
+
+        // ✅ Session key khusus pengajuan (history)
+        return redirect()->route('mahasiswa.dashboard')->with([
+            'pengajuan_success' => 'Data prestasi berhasil diperbarui!',
+            'last_section' => 'pengajuan'
+        ]);
+    }
+
+    public function destroy(int $id)
+    {
+        $prestasi = Prestasi::with('buktis')->findOrFail($id);
+        $this->authorizeOwner($prestasi);
+
+        // Hapus file fisik dari storage
+        foreach ($prestasi->buktis as $bukti) {
+            if (Storage::disk('public')->exists($bukti->file_path)) {
+                Storage::disk('public')->delete($bukti->file_path);
+            }
+        }
+
+        // Hapus data prestasi
+        $prestasi->delete();
+
+        // ✅ Session key khusus pengajuan (history)
+        return redirect()->route('mahasiswa.dashboard')->with([
+            'pengajuan_success' => 'Data prestasi berhasil dihapus!',
+            'last_section' => 'pengajuan'
+        ]);
     }
 
     private function authorizeOwner(Prestasi $prestasi)

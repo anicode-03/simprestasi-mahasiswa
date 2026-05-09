@@ -1,5 +1,5 @@
 {{-- resources/views/mahasiswa/partials/section-dashboard.blade.php --}}
-<section id="dashboard-section" class="flex gap-10 flex-1 overflow-hidden">
+<section id="dashboard-section" class="flex gap-10 flex-1 overflow-hidden h-full">
     <div class="w-[45%] flex flex-col">
         <div class="profile-card flex flex-col items-center">
             <div class="profile-img-container">
@@ -43,7 +43,7 @@
                     Riwayat Prestasi Terkini
                 </h3>
                 <a href="#" onclick="showSection('pengajuan'); switchFormTab('history'); return false;"
-                    class="text-blue-600 text-sm font-semibold hover:underline focus:outline-none focus:underline">
+                    class="text-blue-600 text-sm font-semibold hover:underline">
                     Lihat Semua
                 </a>
             </div>
@@ -61,82 +61,45 @@
                 </svg>
             </div>
             <div class="scroll-area">
-                @forelse($riwayatPrestasi ?? [] as $riwayat)
+                @forelse($prestasiDashboard as $riwayat)
                     <div
                         class="group relative flex gap-4 p-4 rounded-2xl hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-all mb-3">
                         <div
                             class="flex-shrink-0 w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-500">
                             <i class="fas fa-award text-2xl" aria-hidden="true"></i>
                         </div>
-                        <div>
+                        <div class="flex-1">
                             <div class="flex items-center gap-2 mb-1">
-                                <span class="badge-rank badge-gold">{{ $riwayat->capaian }}</span>
+                                {{-- Mengambil data dari relasi model --}}
                                 <span
-                                    class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{{ $riwayat->tingkat }}</span>
+                                    class="badge-rank badge-gold">{{ $riwayat->capaian->nama_capaian ?? 'N/A' }}</span>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                                    {{ $riwayat->tingkat->nama_tingkat ?? 'N/A' }}
+                                </span>
                             </div>
-                            <h4 class="font-bold text-slate-800 text-sm leading-snug">{{ $riwayat->nama_lomba }}</h4>
-                            <p class="text-xs text-slate-500 mt-1">{{ $riwayat->penyelenggara }} •
-                                {{ $riwayat->lokasi }} ({{ $riwayat->tahun }})</p>
+                            <h4 class="font-bold text-slate-800 text-sm leading-snug">{{ $riwayat->nama_kompetisi }}
+                            </h4>
+                            <p class="text-xs text-slate-500 mt-1">
+                                {{ $riwayat->penyelenggara }} • {{ $riwayat->lokasi }}
+                                ({{ \Carbon\Carbon::parse($riwayat->tanggal_pelaksanaan)->format('Y') }})
+                            </p>
+                            <div class="mt-2">
+                                <span
+                                    class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md 
+                        {{ $riwayat->status == 'disetujui' ? 'bg-green-100 text-green-600' : 'bg-amber-100 text-amber-600' }}">
+                                    {{ $riwayat->status }}
+                                </span>
+                            </div>
                         </div>
                     </div>
                 @empty
-                    {{-- Data dummy saat belum ada data dari DB --}}
-                    <div
-                        class="group relative flex gap-4 p-4 rounded-2xl hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-all mb-3">
-                        <div
-                            class="flex-shrink-0 w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-500">
-                            <i class="fas fa-award text-2xl" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="badge-rank badge-gold">Juara 1</span>
-                                <span
-                                    class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Internasional</span>
-                            </div>
-                            <h4 class="font-bold text-slate-800 text-sm leading-snug">Robotics and Automation
-                                Competition</h4>
-                            <p class="text-xs text-slate-500 mt-1">Shanghai Jiao Tong University • Shanghai, China
-                                (2026)</p>
-                        </div>
-                    </div>
-                    <div
-                        class="group relative flex gap-4 p-4 rounded-2xl hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-all mb-3">
-                        <div
-                            class="flex-shrink-0 w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-slate-500">
-                            <i class="fas fa-medal text-2xl" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="badge-rank badge-bronze">Juara 3</span>
-                                <span
-                                    class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Internal</span>
-                            </div>
-                            <h4 class="font-bold text-slate-800 text-sm leading-snug">Student Dance Fest 2026: Feel the
-                                Beat</h4>
-                            <p class="text-xs text-slate-500 mt-1">Politeknik Negeri Jember • Jember, Indonesia (2026)
-                            </p>
-                        </div>
-                    </div>
-                    <div
-                        class="group relative flex gap-4 p-4 rounded-2xl hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-all">
-                        <div
-                            class="flex-shrink-0 w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center text-orange-400">
-                            <i class="fas fa-certificate text-2xl" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="badge-rank badge-silver">Harapan 2</span>
-                                <span
-                                    class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Internal</span>
-                            </div>
-                            <h4 class="font-bold text-slate-800 text-sm leading-snug">Pekan Seni Mahasiswa (Lukis
-                                Realist)</h4>
-                            <p class="text-xs text-slate-500 mt-1">Politeknik Negeri Jember • Jember, Indonesia (2026)
-                            </p>
-                        </div>
+                    <div class="flex flex-col items-center justify-center py-10 opacity-50">
+                        <i class="fas fa-folder-open text-4xl mb-3 text-slate-300"></i>
+                        <p class="text-sm font-medium text-slate-400">Belum ada prestasi yang tercatat</p>
                     </div>
                 @endforelse
             </div>
         </div>
+    </div>
     </div>
 </section>

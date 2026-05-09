@@ -91,11 +91,8 @@
 
                 <div class="mt-8">
                     <h3 class="font-black text-gray-800 text-xs uppercase tracking-widest mb-4">Ringkasan Kegiatan</h3>
-                    <p
+                    <p id="popDeskripsi"
                         class="text-gray-600 text-sm leading-relaxed text-justify bg-white border border-gray-100 p-6 rounded-2xl">
-                        Pencapaian ini merupakan hasil kerja keras mahasiswa yang bersangkutan di bawah bimbingan dosen
-                        terkait. Kompetisi ini diikuti oleh berbagai institusi ternama dan melalui proses seleksi yang
-                        ketat.
                     </p>
                 </div>
 

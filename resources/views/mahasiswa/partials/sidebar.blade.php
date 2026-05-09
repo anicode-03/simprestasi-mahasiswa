@@ -31,14 +31,17 @@
 
     <div class="logoutSystem p-6 -mb-10 -ml-5 flex items-center gap-2">
         <a href="{{ route('welcome') }}" title="Kembali ke Beranda"
-            class="flex items-center justify-center w-11 h-11 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all border border-white/10 shrink-0">
-            <i class="fas fa-home text-sm" aria-hidden="true"></i>
+            class="group flex items-center justify-center w-11 h-11 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all duration-300 hover:shadow-lg border border-white/10 shrink-0">
+            <i class="fas fa-home text-sm transition-transform duration-300 group-hover:scale-110"
+                aria-hidden="true"></i>
         </a>
+
         <form method="POST" action="{{ route('logout') }}" class="flex-1">
             @csrf
             <button type="submit" onclick="return confirmLogout(event)"
-                class="w-full flex items-center justify-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-200 py-3 rounded-xl transition-all">
-                <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                class="group w-full flex items-center justify-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-200 py-3 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-red-500/10 border border-white/10 shrink-0">
+                <i class="fas fa-sign-out-alt transition-transform duration-300 group-hover:scale-110"
+                    aria-hidden="true"></i>
                 <span class="font-semibold text-sm">Keluar Sistem</span>
             </button>
         </form>

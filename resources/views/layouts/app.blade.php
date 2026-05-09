@@ -192,6 +192,15 @@
             align-items: center;
             justify-content: center;
         }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        
     </style>
 </head>
 
@@ -201,7 +210,7 @@
 
     @yield('content')
     @include('components.footer')
-    @include('components.popup')    
+    @include('components.popup')
     <script src="{{ asset('assets/prestasi.js') }}"></script>
     {{-- <script src="{{ asset('assets/kategori.js') }}"></script> --}}
 

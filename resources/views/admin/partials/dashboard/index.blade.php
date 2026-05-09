@@ -1,4 +1,3 @@
-{{-- resources/views/admin/partials/tab-dashboard.blade.php --}}
 <section id="dashboardTab" class="space-y-8">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white p-6 rounded-[2rem] border border-slate-100 card-shadow flex items-center space-x-4">
@@ -34,7 +33,6 @@
             </div>
         </div>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div class="lg:col-span-2 bg-white p-8 rounded-[2.5rem] card-shadow border border-slate-100">
             <div class="flex items-center justify-between mb-8">
@@ -64,7 +62,6 @@
             </div>
         </div>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div class="bg-white p-8 rounded-[2.5rem] card-shadow border border-slate-100">
             <div class="flex items-center justify-between mb-6">

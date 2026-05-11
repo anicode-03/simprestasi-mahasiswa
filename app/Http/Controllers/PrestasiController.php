@@ -36,9 +36,21 @@ class PrestasiController extends Controller
             $query->where('mahasiswa_id', $user->mahasiswa->id);
         }
 
-        $prestasi = $query->paginate(10);
+        $prestasi = Prestasi::with(['kategori', 'tingkat', 'capaian', 'buktiPrestasi'])
+        ->where('mahasiswa_id', $user->mahasiswa->id)
+        ->latest()
+        ->paginate(10)
+        ->through(function ($p) {
+            
+            return $p->only([
+                'id', 'status', 'nama_kompetisi', 'penyelenggara', 
+                'tanggal_pelaksanaan', 'kategori_id', 'tingkat_id', 
+                'capaian_id', 'dosen_pembimbing', 'lokasi', 
+                'link_pendukung', 'deskripsi', 'buktiPrestasi'
+            ]);
+        });
 
-        return view('mahasiswa.dashboard', compact('prestasi', 'kategori', 'tingkat', 'capaian'));
+        return view('mahasiswa.prestasi.index', compact('user','prestasi', 'kategori', 'tingkat', 'capaian'));
     }
 
 
@@ -98,7 +110,7 @@ class PrestasiController extends Controller
             }
         }
 
-        // ✅ Session key khusus pengajuan
+        
         return redirect()->back()->with([
             'pengajuan_success' => 'Prestasi berhasil diajukan! Menunggu verifikasi admin.',
             'last_section' => 'pengajuan'
@@ -115,7 +127,7 @@ class PrestasiController extends Controller
             'kategori',
             'tingkat',
             'capaian',
-            'buktis',
+            'buktiPrestasi',
             'verifier',
         ])->findOrFail($id);
 
@@ -125,8 +137,17 @@ class PrestasiController extends Controller
     }
 
 
+    public function edit(int $id)
+    {
+        $prestasi = Prestasi::with(['kategori', 'tingkat', 'capaian', 'buktiPrestasi'])->findOrFail($id);
+        $this->authorizeOwner($prestasi);
 
-    //mahasiswa
+        return response()->json($prestasi);
+    }
+
+
+
+    
     public function update(Request $request, int $id) {
         
         $prestasi = Prestasi::findOrFail($id);
@@ -190,168 +211,47 @@ class PrestasiController extends Controller
     }
 
 
-
-
-
-
-
-    public function approve(int $id)
-    {
-        if (Auth::user()->role !== 'admin') {
-            abort(403, 'Hanya admin yang dapat menyetujui prestasi.');
-        }
-
+    public function resubmit(Request $request, int $id) {
         $prestasi = Prestasi::findOrFail($id);
 
-        if ($prestasi->status != 'pending') {
-            return back()->with('error', 'Prestasi sudah disetujui');
+        if (Auth::user()->role !== 'mahasiswa' || 
+            Auth::user()->mahasiswa->id !== $prestasi->mahasiswa_id) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if ($prestasi->status !== 'revisi') {
+            return back()->with('error', 'Pengajuan ini tidak dalam status revisi.');
         }
 
         $prestasi->update([
-            'status'      => 'disetujui',
-            'verified_by' => Auth::id(),
-            'verified_at' => now(),
+            'status'        => 'pending',
+            'catatan_admin' => null,
+            'verified_by'   => null,
+            'verified_at'   => null,
+            'updated_at'    => now(),
         ]);
 
-        return back()->with('verifikasi_success', 'Prestasi berhasil disetujui.');
-    }
-
-
-
-
-    public function reject(Request $request, int $id)
-    {
-        $request->validate([
-            'catatan_admin' => 'required|string|max:500',
-        ]);
-
-        $prestasi = Prestasi::findOrFail($id);
-
-        $prestasi->update([
-            'status'        => 'ditolak',
-            'catatan_admin' => $request->catatan_admin,
-            'verified_by'   => Auth::id(),
-            'verified_at'   => now(),
-        ]);
-
-        return back()->with('verifikasi_success', 'Prestasi telah ditolak.');
-    }
-
-
-
-
-    public function revisi(Request $request, int $id)
-    {
-        $request->validate([
-            'catatan_admin' => 'required|string|max:500',
-        ]);
-
-        $prestasi = Prestasi::findOrFail($id);
-
-        $prestasi->update([
-            'status'        => 'revisi',
-            'catatan_admin' => $request->catatan_admin,
-            'verified_by'   => Auth::id(),
-            'verified_at'   => now(),
-        ]);
-
-        return back()->with('verifikasi_success', 'Prestasi dikembalikan untuk revisi.');
-    }
-
-    public function edit(int $id)
-    {
-        $prestasi = Prestasi::with(['kategori', 'tingkat', 'capaian', 'buktis'])->findOrFail($id);
-        $this->authorizeOwner($prestasi);
-
-        return response()->json($prestasi);
-    }
-
-    public function update(Request $request, int $id)
-    {
-        $prestasi = Prestasi::findOrFail($id);
-        $this->authorizeOwner($prestasi);
-
-        $request->validate([
-            'nama_kompetisi'    => 'required|string|max:255',
-            'penyelenggara'     => 'required|string|max:255',
-            'kategori_id'       => 'required|exists:kategoris,id',
-            'tingkat_id'        => 'required|exists:tingkats,id',
-            'capaian_id'        => 'required|exists:capaians,id',
-            'tanggal'           => 'required|date',
-            'dosen'             => 'nullable|string|max:255',
-            'lokasi'            => 'nullable|string|max:255',
-            'link_pendukung'    => 'nullable|url|max:255',
-            'deskripsi'         => 'nullable|string|max:1000',
-            'file_sertifikat.*' => 'nullable|file|mimes:pdf|max:5120',
-            'file_foto.*'       => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
-        ]);
-
-        // Update data prestasi
-        $prestasi->update([
-            'kategori_id'         => $request->kategori_id,
-            'tingkat_id'          => $request->tingkat_id,
-            'capaian_id'          => $request->capaian_id,
-            'nama_kompetisi'      => $request->nama_kompetisi,
-            'penyelenggara'       => $request->penyelenggara,
-            'dosen_pembimbing'    => $request->dosen,
-            'lokasi'              => $request->lokasi,
-            'tanggal_pelaksanaan' => $request->tanggal,
-            'link_pendukung'      => $request->link_pendukung,
-            'deskripsi'           => $request->deskripsi,
-            'status'              => 'pending',
-        ]);
-
-        // Handle file yang dihapus
-        if ($request->has('delete_files')) {
-            foreach ($request->delete_files as $fileId) {
-                $bukti = BuktiPrestasi::find($fileId);
-                if ($bukti) {
-                    if (Storage::disk('public')->exists($bukti->file_path)) {
-                        Storage::disk('public')->delete($bukti->file_path);
-                    }
-                    $bukti->delete();
-                }
-            }
+        if (method_exists($prestasi, 'detailPengajuan') && $prestasi->detailPengajuan) {
+            $prestasi->detailPengajuan->update([
+                'status'        => 'Diajukan',
+                'reviewer_id'   => null,
+                'catatan_admin' => null,
+            ]);
         }
 
-        // Upload file sertifikat baru
-        if ($request->hasFile('file_sertifikat')) {
-            foreach ($request->file('file_sertifikat') as $file) {
-                $path = $file->store('bukti/sertifikat', 'public');
-                BuktiPrestasi::create([
-                    'prestasi_id' => $prestasi->id,
-                    'file_path'   => $path,
-                    'tipe_file'   => 'sertifikat',
-                ]);
-            }
-        }
-
-        // Upload file foto baru
-        if ($request->hasFile('file_foto')) {
-            foreach ($request->file('file_foto') as $file) {
-                $path = $file->store('bukti/foto', 'public');
-                BuktiPrestasi::create([
-                    'prestasi_id' => $prestasi->id,
-                    'file_path'   => $path,
-                    'tipe_file'   => 'foto',
-                ]);
-            }
-        }
-
-        // ✅ Session key khusus pengajuan (history)
-        return redirect()->route('mahasiswa.dashboard')->with([
-            'pengajuan_success' => 'Data prestasi berhasil diperbarui!',
-            'last_section' => 'pengajuan'
-        ]);
+        return redirect()->route('mahasiswa.prestasi.index')
+            ->with('success', 'Pengajuan berhasil dikirim ulang! Menunggu verifikasi admin.');
     }
+
+
 
     public function destroy(int $id)
     {
-        $prestasi = Prestasi::with('buktis')->findOrFail($id);
+        $prestasi = Prestasi::with('buktiPrestasi')->findOrFail($id);
         $this->authorizeOwner($prestasi);
 
-        // Hapus file fisik dari storage
-        foreach ($prestasi->buktis as $bukti) {
+        
+        foreach ($prestasi->buktiPrestasi as $bukti) {
             if (Storage::disk('public')->exists($bukti->file_path)) {
                 Storage::disk('public')->delete($bukti->file_path);
             }
@@ -360,7 +260,7 @@ class PrestasiController extends Controller
         // Hapus data prestasi
         $prestasi->delete();
 
-        // ✅ Session key khusus pengajuan (history)
+        
         return redirect()->route('mahasiswa.dashboard')->with([
             'pengajuan_success' => 'Data prestasi berhasil dihapus!',
             'last_section' => 'pengajuan'

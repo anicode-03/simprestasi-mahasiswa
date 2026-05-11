@@ -54,7 +54,7 @@ class Prestasi extends Model
         return $this->belongsTo(Capaian::class);
     }
 
-    public function buktis()
+    public function buktiPrestasi()
     {
         return $this->hasMany(BuktiPrestasi::class);
     }

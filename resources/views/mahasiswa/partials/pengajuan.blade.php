@@ -17,4 +17,5 @@
 
     @include('mahasiswa.partials.form')
     @include('mahasiswa.partials.history')
+    
 </section>

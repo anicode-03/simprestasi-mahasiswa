@@ -42,11 +42,13 @@ class Prestasi extends Model
     public function kategori(): BelongsTo
     {
         return $this->belongsTo(Kategori::class, 'kategori_id', 'id');
+        return $this->belongsTo(Kategori::class, 'kategori_id');
     }
 
     public function tingkat()
     {
         return $this->belongsTo(Tingkat::class, 'tingkat_id', 'id');
+        return $this->belongsTo(Tingkat::class, 'tingkat_id');
     }
 
     public function capaian()
@@ -57,6 +59,7 @@ class Prestasi extends Model
     public function buktiPrestasi()
     {
         return $this->hasMany(BuktiPrestasi::class);
+        return $this->hasOne(DetailPengajuanPrestasi::class); // Sesuaikan dengan nama model detail Anda
     }
 
     public function verifiedBy()

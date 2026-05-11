@@ -217,11 +217,11 @@
                                 Baru</p>
                             <p class="text-[9px] text-slate-400 mt-1">PDF only</p>
 
-                            {{-- ✅ Preview file yang dipilih --}}
+                            
                             <div id="update-cert-preview" class="mt-3 space-y-2 hidden"></div>
                         </div>
 
-                        {{-- Upload Foto Baru --}}
+                        
                         <div
                             class="upload-zone relative p-6 bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl text-center hover:border-indigo-400 hover:bg-indigo-50/50 transition-all cursor-pointer group">
                             <input type="file" name="file_foto[]"
@@ -235,7 +235,7 @@
                             </p>
                             <p class="text-[9px] text-slate-400 mt-1">JPG/PNG only</p>
 
-                            {{-- ✅ Preview foto yang dipilih --}}
+                            
                             <div id="update-photo-preview" class="mt-3 flex flex-wrap gap-2 justify-center hidden">
                             </div>
                         </div>
@@ -251,9 +251,11 @@
                 class="px-6 py-2.5 border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all">
                 <i class="fas fa-times mr-2"></i> Batal
             </button>
+
             <button onclick="submitUpdatePrestasi()"
-                class="px-8 py-2.5 bg-gradient-to-r from-blue-700 to-indigo-700 text-white rounded-xl text-sm font-black hover:from-blue-800 hover:to-indigo-800 transition-all shadow-lg shadow-blue-200 flex items-center gap-2">
-                <i class="fas fa-save"></i> Simpan Perubahan
+                id="btnSubmitPrestasi" class="px-8 py-2.5 bg-gradient-to-r from-blue-700 to-indigo-700 text-white rounded-xl text-sm font-black hover:from-blue-800 hover:to-indigo-800 transition-all shadow-lg shadow-blue-200 flex items-center gap-2">
+                    <i id="btnSubmitIcon" class="fas fa-save mr-2"></i>
+                <span id="btnSubmitText">Simpan Perubahan</span>
             </button>
         </div>
     </div>

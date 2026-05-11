@@ -10,44 +10,183 @@
         photo: []
     };
 
+    //notifikasi
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notifDropdown');
+            if (!dropdown) return;
+
+            dropdown.classList.toggle('hidden');
+            if (!dropdown.classList.contains('hidden')) {
+                fetchNotifications();
+            }
+        }
+
+        function fetchNotifications() {
+            fetch('/mahasiswa/notifications')
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById('notifList');
+                    const badge = document.getElementById('notifBadge');
+
+                    if (!list) return;
+
+                    list.innerHTML = '';
+
+                    if (data.notifications.length === 0) {
+                        list.innerHTML = '<p class= "text-center text-sm text-slate-400 py-4">Tidak ada notifikasi</p>';
+                        badge.classList.add('hidden');
+                        return;
+                    }
+
+                    if (data.unreadCount > 0 && badge) {
+                        badge.classList.remove('hidden');
+                    }else if (badge) {
+                        badge.classList.add('hidden');
+                    }
+
+                    data.notifications.forEach(n => {
+                        const isRead = n.read_at !== null;
+                        const color = n.data.status === 'disetujui' ? 'bg-green-50 border-green-200' :
+                            (n.data.status === 'ditolak' ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200');
+                        
+                        list.innerHTML += `
+                            <div class="p-3 rounded-lg border ${color} ${isRead ? 'opacity-60' : ''} cursor-pointer hover:shadow-sm transition"
+                            onclick="window.location.href='/mahasiswa/prestasi/${n.data.prestasi_id}'">
+                            <p class="text-sm font-medium ${isRead ? 'text-slate-500' : 'text-slate-800'}">${n.data.message}</p>
+                            <p class="text-xs text-slate-400 mt-1">${new Date(n.created_at).toLocaleString('id-ID')}</p>
+                        </div>
+                    `;
+
+                    });
+                })
+                .catch(err => console.error('Gagal load notifikasi:', err));
+        }
+
+        function markAllRead() {
+            fetch('/mahasiswa/notifications/read', {
+                method: 'PATCH',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ids: [] })
+            }).then(() => {
+                document.getElementById('notifBadge').classList.add('hidden');
+                fetchNotifications();
+            });
+        }
+
+        document.addEventListener('click', function(e){
+            const wrapper = document.getElementById('notificationWrapper');
+            const dropdown = document.getElementById('notifDropdown');
+
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
     /* ===== UPDATE PRESTASI POPUP ===== */
-    function openUpdateModal(data) {
-        const modal = document.getElementById('modalUpdatePrestasi');
-        const form = document.getElementById('formUpdatePrestasi');
+    /**
+ * Buka modal update & isi data dari object item
+ * @param {Object} item - Data prestasi dari Blade (dikirim via onclick)
+ * 
+ */
 
-        if (!modal || !form) return;
+        function openUpdateModal(item) {
+            
+            const modal = document.getElementById('modalUpdatePrestasi');
+            const form = document.getElementById('formUpdatePrestasi');
+            form.action = `/mahasiswa/prestasi/${item.id}`;
+            
+            const btnSubmit = document.getElementById('btnSubmitPrestasi');
+            const btnIcon = document.getElementById('btnSubmitIcon');
+            const btnText = document.getElementById('btnSubmitText');
 
-        form.action = `/mahasiswa/prestasi/${data.id}`;
-        document.getElementById('update_prestasi_id').value = data.id;
-        document.getElementById('updatePrestasiTitle').innerText = data.nama_kompetisi || 'Update Prestasi';
+            
 
-        document.getElementById('update_nama').value = data.nama_kompetisi || '';
-        document.getElementById('update_penyelenggara').value = data.penyelenggara || '';
-        document.getElementById('update_tanggal').value = data.tanggal_pelaksanaan || '';
-        document.getElementById('update_kategori').value = data.kategori_id || '';
-        document.getElementById('update_tingkat').value = data.tingkat_id || '';
-        document.getElementById('update_capaian').value = data.capaian_id || '';
-        document.getElementById('update_dosen').value = data.dosen_pembimbing || '';
-        document.getElementById('update_lokasi').value = data.lokasi || '';
-        document.getElementById('update_link').value = data.link_pendukung || '';
-        document.getElementById('update_deskripsi').value = data.deskripsi || '';
+            if (!modal || !form) {
+                console.error('Modal or form not found');
+                return;
+            }
 
-        resetUpdateFilePreviews();
-        renderUpdateFiles(data.buktis || []);
+            // Set ID ke hidden input agar bisa divalidasi saat submit
+            const idInput = document.getElementById('update_prestasi_id');
+            if (idInput) idInput.value = item.id;
 
-        // Tampilkan modal full screen
-        modal.classList.remove('hidden');
-        modal.style.display = 'flex';
-        document.body.style.overflow = 'hidden';
 
-        showToast('info', 'Update prestasi: ' + (data.nama_kompetisi || '...'), 'Mode Update');
-    }
+            
+            const isRevisi = item.status === 'revisi';
+            form.action = isRevisi 
+                ? `/mahasiswa/prestasi/${item.id}/resubmit` 
+                : `/mahasiswa/prestasi/${item.id}`;
+            
+            
+            let methodInput = form.querySelector('input[name="_method"]');
+            if (!methodInput) {
+                methodInput = document.createElement('input');
+                methodInput.type = 'hidden';
+                methodInput.name = '_method';
+                form.appendChild(methodInput);
+            }
+            methodInput.value = isRevisi ? 'POST' : 'PUT';
+
+            
+            if (isRevisi) {
+                btnIcon.className = 'fas fa-paper-plane mr-2';
+                btnText.textContent = 'Simpan & Ajukan Kembali';
+            } else {
+                btnIcon.className = 'fas fa-save mr-2';
+                btnText.textContent = 'Simpan Perubahan';
+            }
+
+            
+            const fields = {
+                'update_nama': item.nama_kompetisi,
+                'update_penyelenggara': item.penyelenggara,
+                'update_tanggal': item.tanggal_pelaksanaan,
+                'update_kategori': item.kategori_id,
+                'update_tingkat': item.tingkat_id,
+                'update_capaian': item.capaian_id,
+                'update_dosen': item.dosen_pembimbing,
+                'update_lokasi': item.lokasi,
+                'update_link': item.link_pendukung,
+                'update_deskripsi': item.deskripsi,
+            };
+
+            Object.entries(fields).forEach(([id, value]) => {
+                const el = document.getElementById(id);
+                if (el) el.value = value || '';
+            });
+
+            
+            if (item.buktis && Array.isArray(item.buktis)) {
+                const previewContainer = document.getElementById('buktiPreview');
+                if (previewContainer) {
+                    previewContainer.innerHTML = item.buktis.map(bukti => `
+                        <div class="flex items-center gap-2 p-2 bg-slate-50 rounded-lg">
+                            <i class="fas fa-file-${bukti.name.endsWith('.pdf') ? 'pdf' : 'image'} text-slate-500"></i>
+                            <span class="text-sm text-slate-600 truncate">${bukti.name}</span>
+                            <a href="${bukti.url}" target="_blank" class="text-blue-500 hover:text-blue-700">
+                                <i class="fas fa-external-link-alt text-xs"></i>
+                            </a>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            modal.classList.remove('hidden');
+            
+            
+            const firstInput = form.querySelector('input:not([type="hidden"]), textarea');
+            if (firstInput) firstInput.focus();
+        }
+    
+    
 
     function closeUpdateModal() {
         const modal = document.getElementById('modalUpdatePrestasi');
         if (modal) {
             modal.classList.add('hidden');
-            modal.style.display = 'none';
             document.body.style.overflow = 'auto';
         }
         document.getElementById('formUpdatePrestasi')?.reset();
@@ -68,7 +207,7 @@
         }
 
         container.innerHTML = files.map((file, index) => {
-            // ✅ Deteksi apakah file gambar
+        
             const ext = file.name ? file.name.split('.').pop().toLowerCase() : '';
             const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'].includes(ext);
 
@@ -87,7 +226,7 @@
             return `
         <div class="file-card-edit" id="update-file-${index}">
             ${isImage ? `
-                {{-- ✅ Preview thumbnail untuk gambar --}}
+                
                 <div class="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 shrink-0">
                     <img src="${file.url}" class="w-full h-full object-cover" alt="Preview" 
                         onerror="this.style.display='none'; this.parentElement.querySelector('.file-icon').style.display='flex';">
@@ -105,7 +244,7 @@
                 <p class="text-[10px] text-slate-400">Bukti Prestasi · ${ext.toUpperCase()}</p>
             </div>
             ${isImage ? `
-                {{-- ✅ Tombol preview untuk gambar --}}
+               
                 <button type="button" onclick="previewImg('${file.url}', '${file.name}')" 
                     class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition-all"
                     title="Lihat gambar">
@@ -148,24 +287,50 @@
         showToast('info', 'File ditandai untuk dihapus.', 'File Dihapus');
     }
 
-    function submitUpdatePrestasi() {
+        function submitUpdatePrestasi() {
         const form = document.getElementById('formUpdatePrestasi');
-        if (!form) return;
+        if (!form) {
+            showToast('error', 'Form tidak ditemukan!', 'Error');
+            return;
+        }
+    
 
-        const nama = document.getElementById('update_nama').value.trim();
-        const penyelenggara = document.getElementById('update_penyelenggara').value.trim();
-
+        const idInput = document.getElementById('update_prestasi_id');
+        const id = idInput ? idInput.value : null;
+        const isRevisi = form.action.includes('resubmit');
+        const nama = document.getElementById('update_nama')?.value.trim();
+        const penyelenggara = document.getElementById('update_penyelenggara')?.value.trim();
+    
         if (!nama || !penyelenggara) {
             showToast('error', 'Nama kompetisi dan penyelenggara wajib diisi!', 'Validasi');
             return;
         }
-
-        const btn = document.querySelector('#modalUpdatePrestasi button[onclick="submitUpdatePrestasi()"]');
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Menyimpan...';
+    
+        if (!id) {
+            showToast('error', 'ID prestasi tidak ditemukan!', 'Error');
+            return;
         }
 
+        if (isRevisi === false) {
+            console.log('Mode: Update Prestasi Biasa');
+            if (!confirm('Yakin ingin menyimpan perubahan?')) return;
+        }else {
+            console.log('Mode: Resubmit / Ajukan Kembali');
+            if (!confirm('Yakin ingin mengajukan kembali prestasi ini ke admin?')) return;
+        }
+
+
+        const btn = document.getElementById('btnSubmitPrestasi');
+        const btnIcon = document.getElementById('btnSubmitIcon');
+        const btnText = document.getElementById('btnSubmitText');
+    
+        if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-70', 'cursor-not-allowed');
+            if (btnIcon) btnIcon.className = 'fas fa-spinner fa-spin mr-2';
+            if (btnText) btnText.textContent = 'Menyimpan...';
+        }
+    
         form.submit();
     }
 

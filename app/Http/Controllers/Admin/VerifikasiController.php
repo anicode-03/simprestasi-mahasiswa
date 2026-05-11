@@ -41,15 +41,15 @@ class VerifikasiController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nama_kompetisi', 'like', "%{$search}%")
-                  ->orWhereHas('mahasiswa.user', function ($q2) use ($search) {
-                    $q2->where('name', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('mahasiswa.user', function ($q2) use ($search) {
+                        $q2->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
         $prestasis = $query->latest()->paginate(10)->withQueryString();
 
-        // Hitung badge jumlah per status untuk sidebar/header
+        
         $statusCount = [
             'pending'   => Prestasi::where('status', 'pending')->count(),
             'disetujui' => Prestasi::where('status', 'disetujui')->count(),
@@ -78,6 +78,35 @@ class VerifikasiController extends Controller
         return view('admin.verifikasi.show', compact('prestasi'));
     }
 
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:disetujui,ditolak,revisi',
+            'catatan_admin' => 'nullable|string|max:1000',
+        ]);
+
+        $prestasi = Prestasi::findOrFail($id);
+        
+        $prestasi->update([
+            'status' => $request->status,
+            'verified_by' => Auth::id(),
+            'verified_at' => now(),
+            'catatan_admin' => $request->catatan_admin ?? null,
+        ]);
+
+        $statusMessages = [
+            'disetujui' => 'Prestasi berhasil disetujui.',
+            'ditolak' => 'Prestasi telah ditolak.',
+            'revisi' => 'Prestasi dikirim untuk revisi.',
+        ];
+
+        return response()->json([
+            'success' => true,
+            'message' => $statusMessages[$request->status] ?? 'Status berhasil diupdate.'
+        ]);
+    }
+
     /**
      * Setujui pengajuan prestasi.
      */
@@ -87,7 +116,7 @@ class VerifikasiController extends Controller
             'catatan_admin' => 'nullable|string|max:1000',
         ]);
 
-        // Pastikan hanya status pending/revisi yang bisa disetujui
+        
         if (!in_array($prestasi->status, ['pending', 'revisi'])) {
             return back()->with('error', 'Pengajuan ini tidak dapat disetujui karena statusnya sudah ' . $prestasi->status . '.');
         }
@@ -140,6 +169,7 @@ class VerifikasiController extends Controller
         }
 
         DB::transaction(function () use ($request, $prestasi) {
+            
             $now = now();
             $adminId = Auth::id();
 
@@ -158,14 +188,10 @@ class VerifikasiController extends Controller
                     'updated_at'    => $now,
                 ]);
             }
-
-            $prestasi->mahasiswa->user->notify(
-                new StatusPrestasiNotification($prestasi, 'ditolak')
-            );
         });
 
         return redirect()->route('admin.verifikasi.index')
-            ->with('success', 'Pengajuan prestasi berhasil ditolak.');
+            ->with('success', 'Pengajuan prestasi telah ditolak dan data dihapus dari sistem.');
     }
 
     /**
@@ -192,7 +218,7 @@ class VerifikasiController extends Controller
                 'status'        => 'revisi',
                 'catatan_admin' => $request->catatan_admin,
                 'verified_by'   => $adminId,
-                'verified_at'   => null, // Reset verified_at, belum final
+                'verified_at'   => null, 
             ]);
 
             if ($prestasi->detailPengajuan) {
@@ -205,48 +231,45 @@ class VerifikasiController extends Controller
             }
 
             // Notifikasi: mahasiswa harus revisi & resubmit
-            $prestasi->mahasiswa->user->notify(
-                new StatusPrestasiNotification($prestasi, 'revisi')
-            );
+            if (method_exists($prestasi->mahasiswa->user, 'notify')) {
+                $prestasi->mahasiswa->user->notify(
+                    new StatusPrestasiNotification($prestasi, 'revisi')
+                );
+            }
         });
 
         return redirect()->route('admin.verifikasi.index')
             ->with('success', 'Permintaan revisi berhasil dikirim ke mahasiswa.');
     }
 
-    /**
-     * Mahasiswa resubmit setelah revisi.
-     * Mengubah status kembali ke pending untuk direview ulang.
-     */
-    public function resubmit(Request $request, Prestasi $prestasi)
+
+
+    public function getPendingCount()
     {
-        // Pastikan yang resubmit adalah mahasiswa pemilik pengajuan
-        if (Auth::user()->mahasiswa->id !== $prestasi->mahasiswa_id) {
-            abort(403, 'Unauthorized action.');
-        }
+        $count = Prestasi::where('status', 'pending')->count();
 
-        if ($prestasi->status !== 'revisi') {
-            return back()->with('error', 'Pengajuan ini tidak dalam status revisi.');
-        }
+        return response()->json([
+            'success' => true,
+            'count' => $count,
+        ]);
+    }
 
-        DB::transaction(function () use ($prestasi) {
-            $prestasi->update([
-                'status'        => 'pending',
-                'catatan_admin' => null, // Reset catatan lama
-                'verified_by'   => null,
-                'verified_at'   => null,
-            ]);
 
-            if ($prestasi->detailPengajuan) {
-                $prestasi->detailPengajuan->update([
-                    'status'        => 'Diajukan',
-                    'reviewer_id'   => null,
-                    'catatan_admin' => null,
-                ]);
-            }
-        });
+    public function detail(int $id)
+    {
+        $prestasi = Prestasi::with([
+            'mahasiswa.user',
+            'kategori',
+            'tingkat',
+            'capaian',
+            'buktiPrestasi',
+            'detailPengajuan',
+            'verifiedBy',
+        ])->findOrFail($id);
 
-        return redirect()->route('mahasiswa.prestasi.index')
-            ->with('success', 'Pengajuan berhasil dikirim ulang. Menunggu verifikasi admin.');
+        return response()->json([
+            'success' => true,
+            'data' => $prestasi,
+        ]);
     }
 }

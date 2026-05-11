@@ -182,35 +182,30 @@
                             {{-- KOLOM 6: Aksi --}}
                             <td class="px-4 py-4 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    {{-- Tombol Update --}}
-                                    @if (in_array($item->status, ['revisi', 'pending']))
+                                    
+                                    @php
+                                    
+                                        $canEdit = in_array($item->status, ['revisi', 'pending']);
+                                    @endphp
+
+                                    @if($canEdit)
                                         <button type="button"
-                                            onclick="openUpdateModal({{ json_encode([
-                                                'id' => $item->id,
-                                                'nama_kompetisi' => $item->nama_kompetisi,
-                                                'penyelenggara' => $item->penyelenggara,
-                                                'tanggal_pelaksanaan' => $item->tanggal_pelaksanaan ? $item->tanggal_pelaksanaan->format('Y-m-d') : '',
-                                                'kategori_id' => $item->kategori_id,
-                                                'tingkat_id' => $item->tingkat_id,
-                                                'capaian_id' => $item->capaian_id,
-                                                'dosen_pembimbing' => $item->dosen_pembimbing,
-                                                'lokasi' => $item->lokasi,
-                                                'link_pendukung' => $item->link_pendukung,
-                                                'deskripsi' => $item->deskripsi,
-                                                'buktis' => $item->buktis->map(function ($b) {
-                                                        return [
-                                                            'id' => $b->id,
-                                                            'name' => basename(str_replace('\\', '/', $b->file_path)),
-                                                            'path' => str_replace('\\', '/', $b->file_path),
-                                                            'url' => asset('storage/' . str_replace('\\', '/', $b->file_path)),
-                                                        ];
-                                                    })->values()->toArray(),
-                                            ]) }})"
+                                            data-item="{{ htmlspecialchars(json_encode($item), ENT_QUOTES) }}"
+                                            onclick="openUpdateModal(JSON.parse(this.dataset.item))"
                                             class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all"
                                             title="Update prestasi">
                                             <i class="fas fa-pen text-xs"></i>
                                         </button>
+
+                                    @else
+                                        {{-- Tampilkan icon lock jika tidak bisa edit --}}
+                                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 text-slate-400 cursor-not-allowed"
+                                            title="Prestasi sudah {{ $item->status }}, tidak dapat diubah">
+                                            <i class="fas fa-lock text-xs"></i>
+                                        </span>
                                     @endif
+                        
+
 
                                     {{-- Tombol Hapus --}}
                                     @if ($item->status !== 'disetujui')
@@ -226,34 +221,34 @@
                                             </button>
                                         </form>
                                     @else
-                                        <span
-                                            class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-50 text-slate-300 cursor-not-allowed"
+                                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-50 text-slate-300 cursor-not-allowed"
                                             title="Prestasi disetujui">
                                             <i class="fas fa-trash-alt text-xs"></i>
                                         </span>
                                     @endif
+                                    
                                 </div>
                             </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="text-center py-20 text-slate-400">
-                                <div class="flex flex-col items-center justify-center">
-                                    <i class="fas fa-history text-4xl mb-4 opacity-10"></i>
-                                    <p class="font-bold text-sm uppercase tracking-widest opacity-40">Belum ada riwayat
-                                        prestasi</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        @if ($prestasi->hasPages())
-            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
-                {{ $prestasi->links() }}
-            </div>
-        @endif
-    </div>
-</div>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="text-center py-20 text-slate-400">
+                                        <div class="flex flex-col items-center justify-center">
+                                            <i class="fas fa-history text-4xl mb-4 opacity-10"></i>
+                                            <p class="font-bold text-sm uppercase tracking-widest opacity-40">Belum ada riwayat
+                                                prestasi</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                        @if ($prestasi->hasPages())
+                            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
+                                {{ $prestasi->links() }}
+                            </div>
+                        @endif
+                    </div>
+                </div>
 {{-- ⬆️ HISTORY TAB BERAKHIR DISINI ⬆️ --}}

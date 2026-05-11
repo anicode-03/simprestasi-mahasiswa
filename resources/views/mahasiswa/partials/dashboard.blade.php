@@ -61,7 +61,7 @@
                 </svg>
             </div>
             <div class="scroll-area">
-                @forelse($prestasiDashboard as $riwayat)
+                @forelse($prestasiDashboard ?? [] as $riwayat)
                     <div
                         class="group relative flex gap-4 p-4 rounded-2xl hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-all mb-3">
                         <div

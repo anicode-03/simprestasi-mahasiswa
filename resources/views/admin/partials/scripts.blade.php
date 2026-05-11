@@ -1,40 +1,40 @@
 <script>
     // ===================== DATA STATE =====================
-    let mahasiswaData = [
-        { nim: 'E41251131', nama: 'Ani Rizqi Z.S', jurusan: 'Teknologi Informasi', angkatan: '2025', status: 'Aktif', prestasi: 3 },
-        { nim: 'E41251146', nama: 'Erix Agung W.', jurusan: 'Teknologi Informasi', angkatan: '2025', status: 'Aktif', prestasi: 2 },
-        { nim: 'E41251122', nama: 'Fikriyah Imtyaz', jurusan: 'Teknologi Informasi', angkatan: '2025', status: 'Aktif', prestasi: 1 },
-        { nim: 'E41242089', nama: 'Budi Santoso', jurusan: 'Pertanian', angkatan: '2024', status: 'Aktif', prestasi: 0 },
-        { nim: 'E41232045', nama: 'Siti Rahayu', jurusan: 'Kesehatan', angkatan: '2023', status: 'Cuti', prestasi: 1 },
-    ];
+    // let mahasiswaData = [
+    //     { nim: 'E41251131', nama: 'Ani Rizqi Z.S', jurusan: 'Teknologi Informasi', angkatan: '2025', status: 'Aktif', prestasi: 3 },
+    //     { nim: 'E41251146', nama: 'Erix Agung W.', jurusan: 'Teknologi Informasi', angkatan: '2025', status: 'Aktif', prestasi: 2 },
+    //     { nim: 'E41251122', nama: 'Fikriyah Imtyaz', jurusan: 'Teknologi Informasi', angkatan: '2025', status: 'Aktif', prestasi: 1 },
+    //     { nim: 'E41242089', nama: 'Budi Santoso', jurusan: 'Pertanian', angkatan: '2024', status: 'Aktif', prestasi: 0 },
+    //     { nim: 'E41232045', nama: 'Siti Rahayu', jurusan: 'Kesehatan', angkatan: '2023', status: 'Cuti', prestasi: 1 },
+    // ];
 
-    let jurusanData = [
-        { kode: 'TI', nama: 'Teknologi Informasi', kajur: 'Dr. Ahmad Fauzi, M.T.', prodi: 5 },
-        { kode: 'PP', nama: 'Pertanian', kajur: 'Dr. Sri Wahyuni, M.P.', prodi: 4 },
-        { kode: 'KES', nama: 'Kesehatan', kajur: 'Dr. Rina Hastuti, M.Kes.', prodi: 3 },
-    ];
+    // let jurusanData = [
+    //     { kode: 'TI', nama: 'Teknologi Informasi', kajur: 'Dr. Ahmad Fauzi, M.T.', prodi: 5 },
+    //     { kode: 'PP', nama: 'Pertanian', kajur: 'Dr. Sri Wahyuni, M.P.', prodi: 4 },
+    //     { kode: 'KES', nama: 'Kesehatan', kajur: 'Dr. Rina Hastuti, M.Kes.', prodi: 3 },
+    // ];
 
-    let prestasiData = [
-        { id: 1, nim: 'E41251131', nama: 'Ani Rizqi Ziarotus S.', jurusan: 'Teknologi Informasi', prestasi: 'Juara 1', lomba: 'Robotic International Challenge', kategori: 'Sains', tingkat: 'Internasional', tahun: '2024' },
-        { id: 2, nim: 'E41251146', nama: 'Fikriyah Imtiyaz', jurusan: 'Teknologi Informasi', prestasi: 'Finalis', lomba: 'PIMNAS Ke-37', kategori: 'Karya Ilmiah', tingkat: 'Nasional', tahun: '2024' },
-        { id: 3, nim: 'E41252200', nama: 'Erix Agung Wibowo', jurusan: 'Teknik', prestasi: 'Juara 3', lomba: 'PORPROV Jawa Timur VIII', kategori: 'Olahraga', tingkat: 'Provinsi', tahun: '2023' },
-    ];
+    // let prestasiData = [
+    //     { id: 1, nim: 'E41251131', nama: 'Ani Rizqi Ziarotus S.', jurusan: 'Teknologi Informasi', prestasi: 'Juara 1', lomba: 'Robotic International Challenge', kategori: 'Sains', tingkat: 'Internasional', tahun: '2024' },
+    //     { id: 2, nim: 'E41251146', nama: 'Fikriyah Imtiyaz', jurusan: 'Teknologi Informasi', prestasi: 'Finalis', lomba: 'PIMNAS Ke-37', kategori: 'Karya Ilmiah', tingkat: 'Nasional', tahun: '2024' },
+    //     { id: 3, nim: 'E41252200', nama: 'Erix Agung Wibowo', jurusan: 'Teknik', prestasi: 'Juara 3', lomba: 'PORPROV Jawa Timur VIII', kategori: 'Olahraga', tingkat: 'Provinsi', tahun: '2023' },
+    // ];
 
-    let kategoriData = [
-        { id: 1, nama: 'Akademik', icon: 'fas fa-graduation-cap', color: 'blue', count: 5 },
-        { id: 2, nama: 'Olahraga', icon: 'fas fa-trophy', color: 'amber', count: 10 },
-        { id: 3, nama: 'Sains', icon: 'fas fa-flask', color: 'emerald', count: 8 },
-        { id: 4, nama: 'Seni', icon: 'fas fa-palette', color: 'purple', count: 15 },
-        { id: 5, nama: 'Sosial', icon: 'fas fa-hands-helping', color: 'rose', count: 3 },
-    ];
+    // let kategoriData = [
+    //     { id: 1, nama: 'Akademik', icon: 'fas fa-graduation-cap', color: 'blue', count: 5 },
+    //     { id: 2, nama: 'Olahraga', icon: 'fas fa-trophy', color: 'amber', count: 10 },
+    //     { id: 3, nama: 'Sains', icon: 'fas fa-flask', color: 'emerald', count: 8 },
+    //     { id: 4, nama: 'Seni', icon: 'fas fa-palette', color: 'purple', count: 15 },
+    //     { id: 5, nama: 'Sosial', icon: 'fas fa-hands-helping', color: 'rose', count: 3 },
+    // ];
 
-    let tingkatData = [
-        { id: 1, nama: 'Kabupaten', icon: 'fas fa-map-marker-alt', poin: 10, count: 5 },
-        { id: 2, nama: 'Provinsi', icon: 'fas fa-globe-asia', poin: 25, count: 10 },
-        { id: 3, nama: 'Nasional', icon: 'fas fa-flag', poin: 50, count: 8 },
-        { id: 4, nama: 'Internasional', icon: 'fas fa-globe', poin: 100, count: 15 },
-        { id: 5, nama: 'Lokal', icon: 'fas fa-building', poin: 5, count: 3 },
-    ];
+    // let tingkatData = [
+    //     { id: 1, nama: 'Kabupaten', icon: 'fas fa-map-marker-alt', poin: 10, count: 5 },
+    //     { id: 2, nama: 'Provinsi', icon: 'fas fa-globe-asia', poin: 25, count: 10 },
+    //     { id: 3, nama: 'Nasional', icon: 'fas fa-flag', poin: 50, count: 8 },
+    //     { id: 4, nama: 'Internasional', icon: 'fas fa-globe', poin: 100, count: 15 },
+    //     { id: 5, nama: 'Lokal', icon: 'fas fa-building', poin: 5, count: 3 },
+    // ];
 
     let editingMhsIndex = -1;
     let editingJurusanIndex = -1;
@@ -382,6 +382,7 @@
             showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
         }
     }
+    
 
     function loadVerifikasiData() {
         showToast('Memperbarui data...', 'info');

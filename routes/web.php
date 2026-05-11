@@ -1,11 +1,13 @@
 <?php
 
+use App\Models\User;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\KontakController;
 use App\Http\Controllers\TingkatPrestasiController;
 use App\Http\Controllers\PrestasiController;
-use App\Http\Controllers\VerifikasiController;
+use App\Http\Controllers\Admin\VerifikasiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\HomeController;
@@ -13,7 +15,7 @@ use App\Http\Controllers\HomeController;
 Route::get('/', [HomeController::class, 'index'])->name('welcome');
 Route::get('/kontak', [KontakController::class, 'index'])->name('kontak.index');
 
-// ✅ API ROUTES - HARUS DI SINI (SEBELUM ROUTE DENGAN PARAMETER {id})
+
 Route::get('/api/prestasi/all', function () {
     $prestasi = \App\Models\Prestasi::with([
         'mahasiswa.user',
@@ -87,39 +89,84 @@ Route::get('/prestasi/{id}/detail-public', function ($id) {
 Route::get('/kategori', [KategoriController::class, 'index'])->name('kategori');
 
 Route::middleware('auth')->group(function () {
+    //notification
+    Route::get('/check-new-notifications', function() {
+        $user = auth()->user();
+        $newNotifs = $user->notifications()
+            ->whereNull('read_at')
+            ->where('created_at', '>', now()->subMinutes(1))
+            ->get();
+
+        return response()->json($newNotifs->map(fn($n) => [
+            'id' => $n->id,
+            'title' => $n->data['title'],
+            'message' => $n->data['message'],
+            'status' => $n->data['status'],
+        ]));
+    });
+
+
+    Route::get('/latest-notifications', function() {
+        $notifs = auth()->user()->notifications()->latest()->take(20)->get();
+        return response()->json($notifs->map(fn($n) => [
+            'id' => $n->id,
+            'data' => $n->data,
+            'read_at' => $n->read_at,
+            'created_at' => $n->created_at->diffForHumans(),
+        ]));
+    });
+
+    Route::post('/mark-notification-read/{id}', function($id) {
+        $notif = auth()->user()->notifications()->where('id', $id)->first();
+        if ($notif) $notif->markAsRead();
+        return response()->json(['succes' => true]);
+    });
+
+    Route::post('/mark-all-notifications-read', function() {
+        auth()->user()->notifications()->markAsRead();
+        return response()->json(['success' => true]);
+    });
+
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // ─── ADMIN ───
     Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
         Route::get('/verifikasi', [VerifikasiController::class, 'index'])->name('verifikasi.index');
+        Route::get('/verifikasi/{id}', [VerifikasiController::class, 'show'])->name('verifikasi.show');
         Route::patch('/verifikasi/{id}', [VerifikasiController::class, 'update'])->name('verifikasi.update');
         Route::delete('/verifikasi/{id}', [VerifikasiController::class, 'destroy'])->name('verifikasi.destroy');
         Route::get('/verifikasi/data', [VerifikasiController::class, 'getPendingData'])->name('verifikasi.data');
         Route::get('/verifikasi/count', [VerifikasiController::class, 'getPendingCount'])->name('verifikasi.count');
         Route::get('/verifikasi/{id}/detail', [VerifikasiController::class, 'detail'])->name('verifikasi.detail');
-        Route::post('/prestasi/{id}/approve', [PrestasiController::class, 'approve'])->name('prestasi.approve');
-        Route::post('/prestasi/{id}/reject', [PrestasiController::class, 'reject'])->name('prestasi.reject');
-        Route::post('/prestasi/{id}/revisi', [PrestasiController::class, 'revisi'])->name('prestasi.revisi');
+        
+        
+        Route::post('/prestasi/{id}/setujui', [VerifikasiController::class, 'setujui'])->name('prestasi.approve');
+        Route::post('/prestasi/{id}/tolak', [VerifikasiController::class, 'tolak'])->name('prestasi.reject');
+        Route::post('/prestasi/{id}/revisi', [VerifikasiController::class, 'revisi'])->name('prestasi.revisi');
     });
 
     // ─── MAHASISWA ───
     Route::middleware(['role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/prestasi', [PrestasiController::class, 'index'])->name('prestasi.index');
         Route::post('/prestasi', [PrestasiController::class, 'store'])->name('prestasi.store');
         Route::get('/prestasi/{id}', [PrestasiController::class, 'show'])->name('prestasi.show');
         Route::get('/prestasi/{id}/edit', [PrestasiController::class, 'edit'])->name('prestasi.edit');
         Route::put('/prestasi/{id}', [PrestasiController::class, 'update'])->name('prestasi.update');
         Route::delete('/prestasi/{id}', [PrestasiController::class, 'destroy'])->name('prestasi.destroy');
+        Route::post('/prestasi/{id}/resubmit', [PrestasiController::class, 'resubmit'])->name('prestasi.resubmit');
+        
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    });
 
-    Route::get('/prestasi/{id}', [PrestasiController::class, 'show'])->name('prestasi.show');
-    Route::resource('kategori', KategoriController::class);
-    Route::resource('tingkat_prestasi', TingkatPrestasiController::class);
-    Route::resource('prestasi', PrestasiController::class)->except(['store', 'show']);
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::patch('/notifications/read', [NotificationController::class, 'markAsRead'])->name('notifications.markRead');
+
+    });
 });
 
 require __DIR__ . '/auth.php';

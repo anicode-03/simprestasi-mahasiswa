@@ -38,8 +38,8 @@ class DashboardController extends Controller
             $q->where('nama_tingkat', 'Internasional');
         })->count();
 
-        // TAMBAHKAN buktiss di sini juga
-        $prestasiPending = Prestasi::with(['mahasiswa.user', 'kategori', 'tingkat', 'capaian', 'buktis'])
+        // TAMBAHKAN buktiPrestasis di sini juga
+        $prestasiPending = Prestasi::with(['mahasiswa.user', 'kategori', 'tingkat', 'capaian', 'buktiPrestasi'])
             ->where('status', 'pending')
             ->orderBy('created_at', 'desc')
             ->get();
@@ -80,12 +80,16 @@ class DashboardController extends Controller
             return redirect()->route('profile.edit')->with('error', 'Lengkapi data mahasiswa terlebih dahulu');
         }
 
-        // ✅ GUNAKAN 'buktis' (sesuai nama method di model)
-        $query = Prestasi::with(['kategori', 'tingkat', 'capaian', 'buktis'])
+        
+        $query = Prestasi::with(['kategori', 'tingkat', 'capaian', 'buktiPrestasi'])
             ->where('mahasiswa_id', $user->mahasiswa->id)
             ->latest();
 
-        $prestasiDashboard = (clone $query)->limit(5)->get();
+        $prestasiDashboard = (clone $query)
+        ->where('status', 'disetujui')
+        ->limit(5)
+        ->get();
+
         $prestasi = (clone $query)->paginate(10);
 
         $totalPrestasi = Prestasi::where('mahasiswa_id', $user->mahasiswa->id)->count();

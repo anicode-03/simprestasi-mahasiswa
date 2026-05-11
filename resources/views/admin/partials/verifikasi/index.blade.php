@@ -420,27 +420,55 @@
 </div>
 
 <!-- Modal Preview Gambar -->
-<div id="imgPreviewModal" class="fixed inset-0 z-[99999] hidden" style="background: rgba(0, 0, 0, 0.9);"
-    onclick="closeImgPreview()">
-    <div class="relative w-full h-full flex items-center justify-center p-4" onclick="event.stopPropagation()">
-        <button onclick="closeImgPreview()"
-            class="absolute top-6 right-6 w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-all z-10">
-            <i class="fas fa-times text-xl"></i>
-        </button>
-        <img id="imgPreviewSrc" src="" alt="Preview"
-            class="max-w-[90vw] max-h-[85vh] rounded-2xl shadow-2xl object-contain"
-            onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect fill=%22%23f1f5f9%22 width=%22400%22 height=%22300%22/><text fill=%22%2394a3b8%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2216%22>Gambar Tidak Ditemukan</text></svg>';">
-        <p id="imgPreviewCaption"
-            class="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-white/70 text-sm font-medium bg-black/50 px-4 py-2 rounded-full">
-        </p>
+<div id="imgPreviewModal" class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4"
+    style="background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px);" onclick="closeImgPreview()">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col"
+        style="max-height: 90vh; height: 85vh;" onclick="event.stopPropagation()">
+
+        {{-- Header --}}
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
+            <div>
+                <h3 class="text-lg font-black text-slate-800" id="imgPreviewTitle">Preview Gambar</h3>
+                <p class="text-xs text-slate-400" id="imgPreviewFileName"></p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a id="imgDownloadBtn" href="#" download
+                    class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-blue-900 transition-all flex items-center gap-2">
+                    <i class="fas fa-download"></i> Download
+                </a>
+                <button onclick="closeImgPreview()"
+                    class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-red-50 hover:text-red-500 transition-all">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        {{-- Body - Full Height dengan background gelap untuk gambar --}}
+        <div class="flex-1 bg-slate-900 flex items-center justify-center"
+            style="height: calc(100% - 60px); overflow: hidden; position: relative;">
+            {{-- Loading --}}
+            <div id="imgLoading" class="flex items-center justify-center h-full">
+                <div class="text-center">
+                    <i class="fas fa-spinner fa-spin text-4xl text-slate-500 mb-3"></i>
+                    <p class="text-slate-400">Memuat Gambar...</p>
+                </div>
+            </div>
+            {{-- Gambar --}}
+            <img id="imgPreviewSrc" src="" alt="Preview" class="max-w-full max-h-full object-contain"
+                style="display: none;"
+                onload="document.getElementById('imgLoading').style.display='none'; this.style.display='block';"
+                onerror="document.getElementById('imgLoading').innerHTML='<div class=\'text-center\'><i class=\'fas fa-exclamation-triangle text-4xl text-slate-500 mb-3\'></i><p class=\'text-slate-400\'>Gagal memuat gambar</p></div>';">
+        </div>
     </div>
 </div>
 
 <!-- Modal PDF Viewer -->
 <div id="modalPDF" class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4"
     style="background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px);" onclick="closePDFModal()">
-    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col"
-        onclick="event.stopPropagation()">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col"
+        style="max-height: 90vh; height: 85vh;" onclick="event.stopPropagation()">
+
+        {{-- Header --}}
         <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
             <div>
                 <h3 class="text-lg font-black text-slate-800" id="pdfTitle">Preview PDF</h3>
@@ -457,15 +485,19 @@
                 </button>
             </div>
         </div>
-        <div class="flex-1 bg-slate-50" style="min-height: 70vh;">
+
+        {{-- Body - Full Height --}}
+        <div class="flex-1" style="height: calc(100% - 60px); overflow: hidden;">
+            {{-- Loading --}}
             <div id="pdfLoading" class="flex items-center justify-center h-full">
                 <div class="text-center">
                     <i class="fas fa-spinner fa-spin text-4xl text-slate-300 mb-3"></i>
                     <p class="text-slate-400">Memuat PDF...</p>
                 </div>
             </div>
+            {{-- Iframe --}}
             <iframe id="pdfViewer" src="" width="100%" height="100%"
-                style="border: none; display: none;"
+                style="border: none; display: none; min-height: 500px;"
                 onload="document.getElementById('pdfLoading').style.display='none'; this.style.display='block';">
             </iframe>
         </div>

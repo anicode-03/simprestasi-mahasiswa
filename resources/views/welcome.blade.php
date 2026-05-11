@@ -8,7 +8,6 @@
         min-height: 90vh;
         width: 100%; overflow: hidden;">
 
-        {{-- PETA INDONESIA TENGAH FULL --}}
         <div
             style="
             position: absolute;
@@ -220,8 +219,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             @forelse($prestasiTerbaru as $item)
-                <div class="card-prestasi group bg-white rounded-2xl overflow-hidden cursor-pointer"
-                    onclick="showDetail('{{ $item->id }}')">
+                <div class="card-prestasi group bg-white rounded-2xl overflow-hidden">
 
                     {{-- Gambar / Thumbnail --}}
                     <div class="relative h-44 bg-gray-100 overflow-hidden">
@@ -332,9 +330,9 @@
                         </div>
 
                         {{-- Tombol Detail --}}
-                        <button onclick="event.stopPropagation(); showDetail('{{ $item->id }}')"
+                        <button onclick="showDetail('{{ $item->id }}')"
                             class="mt-3 w-full bg-blue-main hover:bg-blue-900 text-white py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all">
-                            <i class="fas fa-eye mr-1.5"></i> Lihat Detail
+                            Lihat Detail
                         </button>
                     </div>
                 </div>
@@ -350,7 +348,7 @@
     {{-- TOMBOL LIHAT SEMUA --}}
     <div class="flex justify-center mt-8 mb-16">
         <a href="{{ url('/kategori') }}"
-            class="group flex items-center space-x-3 bg-white border-2 border-blue-main blue-main px-8 py-4 rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-blue-main hover:text-white transition-all duration-300 shadow-lg hover:shadow-blue-main/30">
+            class="group flex items-center space-x-3 bg-white border-2 border-blue-900 text-blue-900 px-8 py-4 rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-blue-900 hover:text-white transition-all duration-300 shadow-lg hover:shadow-blue-900/30">
             <span>Lihat Semua Prestasi</span>
             <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
         </a>

@@ -44,8 +44,6 @@
     style="background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px);" onclick="closeUpdateModal()">
     <div class="modal-container" onclick="event.stopPropagation()">
         <div class="gradient-bar"></div>
-
-        <!-- Header -->
         <div class="flex items-center justify-between px-6 md:px-8 py-5 border-b border-slate-100 shrink-0">
             <div>
                 <h3 class="text-xl font-black text-slate-800">Update Prestasi</h3>
@@ -56,8 +54,6 @@
                 <i class="fas fa-times"></i>
             </button>
         </div>
-
-        <!-- Body Scrollable -->
         <div class="modal-scroll px-6 md:px-8 py-6">
             <form id="formUpdatePrestasi" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
@@ -75,20 +71,12 @@
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="space-y-1.5">
-                            <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">
-                                Nama Kompetisi <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text" id="update_nama" name="nama_kompetisi" required
-                                class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all"
-                                placeholder="Masukkan nama kompetisi">
+                            <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Nama Kompetisi <span class="text-rose-500">*</span></label>
+                            <input type="text" id="update_nama" name="nama_kompetisi" required class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="Masukkan nama kompetisi">
                         </div>
                         <div class="space-y-1.5">
-                            <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">
-                                Penyelenggara <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="text" id="update_penyelenggara" name="penyelenggara" required
-                                class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all"
-                                placeholder="Nama penyelenggara">
+                            <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Penyelenggara <span class="text-rose-500">*</span></label>
+                            <input type="text" id="update_penyelenggara" name="penyelenggara" required class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="Nama penyelenggara">
                         </div>
                     </div>
                 </div>
@@ -97,185 +85,143 @@
                 <div class="space-y-4">
                     <div class="flex items-center gap-3">
                         <div class="h-px flex-1 bg-slate-100"></div>
-                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                            <i class="fas fa-tags mr-1"></i> Klasifikasi & Tanggal
-                        </span>
+                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap"><i class="fas fa-tags mr-1"></i> Klasifikasi & Tanggal</span>
                         <div class="h-px flex-1 bg-slate-100"></div>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        <div class="space-y-1.5">
-                            <label
-                                class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Kategori</label>
-                            <select id="update_kategori" name="kategori_id" required
-                                class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none transition-all cursor-pointer">
-                                @foreach ($kategori as $ktgr)
-                                    <option value="{{ $ktgr->id }}">{{ $ktgr->nama_kategori }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="space-y-1.5">
-                            <label
-                                class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Tingkat</label>
-                            <select id="update_tingkat" name="tingkat_id" required
-                                class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none transition-all cursor-pointer">
-                                @foreach ($tingkat as $tkt)
-                                    <option value="{{ $tkt->id }}">{{ $tkt->nama_tingkat }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="space-y-1.5">
-                            <label
-                                class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Capaian</label>
-                            <select id="update_capaian" name="capaian_id" required
-                                class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none transition-all cursor-pointer">
-                                @foreach ($capaian as $cpn)
-                                    <option value="{{ $cpn->id }}">{{ $cpn->nama_capaian }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="space-y-1.5">
-                            <label
-                                class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Tanggal</label>
-                            <input type="date" id="update_tanggal" name="tanggal" required
-                                class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none transition-all">
-                        </div>
+                        <div class="space-y-1.5"><label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Kategori</label><select id="update_kategori" name="kategori_id" required class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none transition-all cursor-pointer">@foreach ($kategori as $ktgr)<option value="{{ $ktgr->id }}">{{ $ktgr->nama_kategori }}</option>@endforeach</select></div>
+                        <div class="space-y-1.5"><label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Tingkat</label><select id="update_tingkat" name="tingkat_id" required class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none transition-all cursor-pointer">@foreach ($tingkat as $tkt)<option value="{{ $tkt->id }}">{{ $tkt->nama_tingkat }}</option>@endforeach</select></div>
+                        <div class="space-y-1.5"><label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Capaian</label><select id="update_capaian" name="capaian_id" required class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none transition-all cursor-pointer">@foreach ($capaian as $cpn)<option value="{{ $cpn->id }}">{{ $cpn->nama_capaian }}</option>@endforeach</select></div>
+                        <div class="space-y-1.5"><label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Tanggal</label><input type="date" id="update_tanggal" name="tanggal" required class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"></div>
                     </div>
                 </div>
 
                 {{-- Informasi Tambahan --}}
                 <div class="space-y-4">
-                    <div class="flex items-center gap-3">
-                        <div class="h-px flex-1 bg-slate-100"></div>
-                        <span
-                            class="text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                            <i class="fas fa-info-circle mr-1"></i> Informasi Tambahan
-                        </span>
-                        <div class="h-px flex-1 bg-slate-100"></div>
-                    </div>
+                    <div class="flex items-center gap-3"><div class="h-px flex-1 bg-slate-100"></div><span class="text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap"><i class="fas fa-info-circle mr-1"></i> Informasi Tambahan</span><div class="h-px flex-1 bg-slate-100"></div></div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="space-y-1.5">
-                            <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Dosen
-                                Pembimbing</label>
-                            <input type="text" id="update_dosen" name="dosen"
-                                class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all"
-                                placeholder="Nama dosen pembimbing">
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Lokasi
-                                (Kota)</label>
-                            <input type="text" id="update_lokasi" name="lokasi"
-                                class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all"
-                                placeholder="Kota penyelenggaraan">
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Link
-                                Pendukung</label>
-                            <input type="url" id="update_link" name="link_pendukung"
-                                class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all"
-                                placeholder="https://...">
-                        </div>
+                        <div class="space-y-1.5"><label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Dosen Pembimbing</label><input type="text" id="update_dosen" name="dosen" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="Nama dosen pembimbing"></div>
+                        <div class="space-y-1.5"><label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Lokasi (Kota)</label><input type="text" id="update_lokasi" name="lokasi" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="Kota penyelenggaraan"></div>
+                        <div class="space-y-1.5"><label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Link Pendukung</label><input type="url" id="update_link" name="link_pendukung" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="https://..."></div>
                     </div>
                 </div>
 
                 {{-- Deskripsi --}}
-                <div class="space-y-1.5">
-                    <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">
-                        Deskripsi
-                        <span class="ml-2 normal-case font-semibold text-slate-300 tracking-normal">(opsional)</span>
-                    </label>
-                    <textarea id="update_deskripsi" name="deskripsi" rows="4" maxlength="1000"
-                        class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all resize-none"
-                        placeholder="Ceritakan secara singkat tentang kompetisi, proses, dan pencapaian yang diraih..."></textarea>
-                </div>
+                <div class="space-y-1.5"><label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Deskripsi <span class="ml-2 normal-case font-semibold text-slate-300 tracking-normal">(opsional)</span></label><textarea id="update_deskripsi" name="deskripsi" rows="4" maxlength="1000" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all resize-none" placeholder="Ceritakan secara singkat..."></textarea></div>
 
                 {{-- File Pendukung --}}
                 <div class="space-y-4 pt-2">
-                    <div class="flex items-center gap-3">
-                        <div class="h-px flex-1 bg-slate-100"></div>
-                        <span
-                            class="text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                            <i class="fas fa-paperclip mr-1"></i> Dokumen & Berkas Pendukung
-                        </span>
-                        <div class="h-px flex-1 bg-slate-100"></div>
-                    </div>
-
-                    {{-- Existing Files --}}
+                    <div class="flex items-center gap-3"><div class="h-px flex-1 bg-slate-100"></div><span class="text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap"><i class="fas fa-paperclip mr-1"></i> Dokumen & Berkas Pendukung</span><div class="h-px flex-1 bg-slate-100"></div></div>
                     <div id="update-existing-files" class="space-y-2"></div>
-
-                    {{-- Upload New Files --}}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div
-                            class="upload-zone relative p-6 bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl text-center hover:border-blue-400 hover:bg-blue-50/50 transition-all cursor-pointer group">
-                            <input type="file" name="file_sertifikat[]"
-                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" accept=".pdf"
-                                multiple onchange="handleUpdateFileSelect(this, 'cert')"> {{-- ✅ TAMBAHKAN INI --}}
-                            <div
-                                class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
-                                <i class="fas fa-file-pdf text-rose-500"></i>
-                            </div>
-                            <p class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Upload Sertifikat
-                                Baru</p>
+                        <div class="upload-zone relative p-6 bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl text-center hover:border-blue-400 hover:bg-blue-50/50 transition-all cursor-pointer group">
+                            <input type="file" name="file_sertifikat[]" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" accept=".pdf" multiple onchange="handleUpdateFileSelect(this, 'cert')">
+                            <div class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform"><i class="fas fa-file-pdf text-rose-500"></i></div>
+                            <p class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Upload Sertifikat Baru</p>
                             <p class="text-[9px] text-slate-400 mt-1">PDF only</p>
-
-                            {{-- ✅ Preview file yang dipilih --}}
                             <div id="update-cert-preview" class="mt-3 space-y-2 hidden"></div>
                         </div>
-
-                        {{-- Upload Foto Baru --}}
-                        <div
-                            class="upload-zone relative p-6 bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl text-center hover:border-indigo-400 hover:bg-indigo-50/50 transition-all cursor-pointer group">
-                            <input type="file" name="file_foto[]"
-                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" accept="image/*"
-                                multiple onchange="handleUpdateFileSelect(this, 'photo')"> {{-- ✅ TAMBAHKAN INI --}}
-                            <div
-                                class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
-                                <i class="fas fa-image text-blue-500"></i>
-                            </div>
-                            <p class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Upload Foto Baru
-                            </p>
+                        <div class="upload-zone relative p-6 bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl text-center hover:border-indigo-400 hover:bg-indigo-50/50 transition-all cursor-pointer group">
+                            <input type="file" name="file_foto[]" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" accept="image/*" multiple onchange="handleUpdateFileSelect(this, 'photo')">
+                            <div class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform"><i class="fas fa-image text-blue-500"></i></div>
+                            <p class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Upload Foto Baru</p>
                             <p class="text-[9px] text-slate-400 mt-1">JPG/PNG only</p>
-
-                            {{-- ✅ Preview foto yang dipilih --}}
-                            <div id="update-photo-preview" class="mt-3 flex flex-wrap gap-2 justify-center hidden">
-                            </div>
+                            <div id="update-photo-preview" class="mt-3 flex flex-wrap gap-2 justify-center hidden"></div>
                         </div>
                     </div>
                 </div>
             </form>
         </div>
-
-        <!-- Footer -->
-        <div
-            class="px-6 md:px-8 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
-            <button onclick="closeUpdateModal()"
-                class="px-6 py-2.5 border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all">
-                <i class="fas fa-times mr-2"></i> Batal
-            </button>
-            <button onclick="submitUpdatePrestasi()"
-                class="px-8 py-2.5 bg-gradient-to-r from-blue-700 to-indigo-700 text-white rounded-xl text-sm font-black hover:from-blue-800 hover:to-indigo-800 transition-all shadow-lg shadow-blue-200 flex items-center gap-2">
-                <i class="fas fa-save"></i> Simpan Perubahan
-            </button>
+        <div class="px-6 md:px-8 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3 shrink-0">
+            <button onclick="closeUpdateModal()" class="px-6 py-2.5 border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all"><i class="fas fa-times mr-2"></i> Batal</button>
+            <button onclick="submitUpdatePrestasi()" class="px-8 py-2.5 bg-gradient-to-r from-blue-700 to-indigo-700 text-white rounded-xl text-sm font-black hover:from-blue-800 hover:to-indigo-800 transition-all shadow-lg shadow-blue-200 flex items-center gap-2"><i class="fas fa-save"></i> Simpan Perubahan</button>
         </div>
     </div>
 </div>
 
-{{-- MODAL PREVIEW GAMBAR --}}
-<div id="imgPreviewModal" class="fixed inset-0 z-[99999] hidden" 
-    style="background: rgba(0, 0, 0, 0.9);"
-    onclick="closeImgPreview()">
-    <div class="relative w-full h-full flex items-center justify-center p-4" onclick="event.stopPropagation()">
-        {{-- Tombol Tutup --}}
-        <button onclick="closeImgPreview()" 
-            class="absolute top-6 right-6 w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-all z-10">
-            <i class="fas fa-times text-xl"></i>
-        </button>
+{{-- ============================================= --}}
+{{-- MODAL PREVIEW GAMBAR (SAMA SEPERTI ADMIN) --}}
+{{-- ============================================= --}}
+<div id="imgPreviewModal" class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4"
+    style="background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px);" onclick="closeImgPreview()">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col" 
+        style="max-height: 90vh; height: 85vh;"
+        onclick="event.stopPropagation()">
         
-        {{-- Gambar --}}
-        <img id="imgPreviewSrc" src="" alt="Preview" 
-            class="max-w-[90vw] max-h-[85vh] rounded-2xl shadow-2xl object-contain"
-            onerror="this.src='https://via.placeholder.com/400x300?text=Gambar+Tidak+Ditemukan'">
+        {{-- Header --}}
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
+            <div>
+                <h3 class="text-lg font-black text-slate-800" id="imgPreviewTitle">Preview Gambar</h3>
+                <p class="text-xs text-slate-400" id="imgPreviewFileName"></p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a id="imgDownloadBtn" href="#" download
+                    class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-blue-900 transition-all flex items-center gap-2">
+                    <i class="fas fa-download"></i> Download
+                </a>
+                <button onclick="closeImgPreview()"
+                    class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-red-50 hover:text-red-500 transition-all">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
         
-        {{-- Caption --}}
-        <p id="imgPreviewCaption" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-white/70 text-sm font-medium bg-black/50 px-4 py-2 rounded-full"></p>
+        {{-- Body --}}
+        <div class="flex-1 bg-slate-900 flex items-center justify-center" style="height: calc(100% - 60px); overflow: hidden;">
+            <div id="imgLoading" class="flex items-center justify-center h-full">
+                <div class="text-center">
+                    <i class="fas fa-spinner fa-spin text-4xl text-slate-500 mb-3"></i>
+                    <p class="text-slate-400">Memuat Gambar...</p>
+                </div>
+            </div>
+            <img id="imgPreviewSrc" src="" alt="Preview"
+                class="max-w-full max-h-full object-contain"
+                style="display: none;"
+                onload="document.getElementById('imgLoading').style.display='none'; this.style.display='block';"
+                onerror="document.getElementById('imgLoading').innerHTML='<div class=\'text-center\'><i class=\'fas fa-exclamation-triangle text-4xl text-slate-500 mb-3\'></i><p class=\'text-slate-400\'>Gagal memuat gambar</p></div>';">
+        </div>
+    </div>
+</div>
+
+{{-- ============================================= --}}
+{{-- MODAL PDF VIEWER (SAMA SEPERTI ADMIN) --}}
+{{-- ============================================= --}}
+<div id="modalPDF" class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4"
+    style="background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px);" onclick="closePDFModal()">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col" 
+        style="max-height: 90vh; height: 85vh;"
+        onclick="event.stopPropagation()">
+        
+        {{-- Header --}}
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
+            <div>
+                <h3 class="text-lg font-black text-slate-800" id="pdfTitle">Preview PDF</h3>
+                <p class="text-xs text-slate-400" id="pdfFileName"></p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a id="pdfDownloadBtn" href="#" target="_blank"
+                    class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-blue-900 transition-all flex items-center gap-2">
+                    <i class="fas fa-external-link-alt"></i> Buka di Tab Baru
+                </a>
+                <button onclick="closePDFModal()"
+                    class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-red-50 hover:text-red-500 transition-all">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        
+        {{-- Body --}}
+        <div class="flex-1" style="height: calc(100% - 60px); overflow: hidden;">
+            <div id="pdfLoading" class="flex items-center justify-center h-full">
+                <div class="text-center">
+                    <i class="fas fa-spinner fa-spin text-4xl text-slate-300 mb-3"></i>
+                    <p class="text-slate-400">Memuat PDF...</p>
+                </div>
+            </div>
+            <iframe id="pdfViewer" src="" width="100%" height="100%" 
+                style="border: none; display: none;"
+                onload="document.getElementById('pdfLoading').style.display='none'; this.style.display='block';">
+            </iframe>
+        </div>
     </div>
 </div>

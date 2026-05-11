@@ -23,6 +23,15 @@
             background-color: #ffffff;
         }
 
+        #popupContent {
+            overscroll-behavior: none !important;
+            -webkit-overflow-scrolling: auto !important;
+        }
+
+        #popupContent::-webkit-scrollbar {
+            display: none !important;
+        }
+
         /* 3. Utility Classes (Warna & Background) */
         .blue-main {
             color: #1e3a8a;
@@ -200,7 +209,36 @@
             overflow: hidden;
         }
 
-        
+        /* ===== POPUP GAMBAR MENYESUAIKAN UKURAN ASLI ===== */
+        #popupContainer .h-64 {
+            height: auto !important;
+            max-height: 50vh !important;
+            min-height: 200px !important;
+        }
+
+        #popupContainer .md\:h-80 {
+            height: auto !important;
+            max-height: 50vh !important;
+            min-height: 250px !important;
+        }
+
+        #popImg {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 50vh !important;
+            object-fit: contain !important;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460) !important;
+        }
+
+        #imgFullModal {
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #imgFullModal:not(.hidden) {
+            display: flex !important;
+        }
     </style>
 </head>
 
@@ -212,7 +250,9 @@
     @include('components.footer')
     @include('components.popup')
     <script src="{{ asset('assets/prestasi.js') }}"></script>
-    {{-- <script src="{{ asset('assets/kategori.js') }}"></script> --}}
+    @if(request()->routeIs('kategori'))
+        <script src="{{ asset('assets/kategori.js') }}"></script>
+    @endif
 
     @stack('scripts')
 </body>

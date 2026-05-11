@@ -2,22 +2,12 @@
 
 @section('title', 'Sign Up')
 
-{{-- ─── Override: Style tetap sama seperti kode Anda ─── --}}
 @push('styles')
     <style>
-        html,
-        body {
+        html, body {
             height: auto;
             overflow-y: auto;
         }
-
-        .auth-container {
-            min-height: 100vh;
-            height: auto;
-            display: flex;
-            flex-wrap: wrap;
-        }
-
         .right-side {
             display: flex;
             flex-direction: column;
@@ -27,19 +17,16 @@
             height: auto;
             padding: 40px 20px;
         }
-
         .left-side {
             height: auto;
             min-height: 100vh;
         }
-
-        .right-side>.w-full,
-        .right-side>form,
-        .right-side>div {
+        .right-side > .w-full,
+        .right-side > form,
+        .right-side > div {
             max-width: 600px;
             width: 100%;
         }
-
         .input-field-plain {
             width: 100%;
             padding: 0.75rem 1rem;
@@ -48,11 +35,8 @@
             font-size: 0.95rem;
             background-color: #f9fafb;
         }
-
         @media (max-width: 768px) {
-            .grid-cols-2 {
-                grid-template-columns: 1fr;
-            }
+            .grid-cols-2 { grid-template-columns: 1fr; }
         }
     </style>
 @endpush
@@ -73,8 +57,7 @@
             <ul class="space-y-4">
                 @foreach (['Mahasiswa aktif Politeknik Negeri Jember.', 'Wajib menggunakan Email Institusi (SSO).', 'Siapkan NIM dan data jurusan yang valid.'] as $i => $syarat)
                     <li class="flex items-start space-x-3 text-xs">
-                        <div class="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center shrink-0 font-bold">
-                            {{ $i + 1 }}</div>
+                        <div class="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center shrink-0 font-bold">{{ $i + 1 }}</div>
                         <span>{{ $syarat }}</span>
                     </li>
                 @endforeach
@@ -84,6 +67,13 @@
 @endsection
 
 @section('right_content')
+    {{-- Tombol X Kembali ke Beranda --}}
+    <a href="{{ url('/') }}"
+       class="close-btn"
+       title="Kembali ke Beranda">
+        <i class="fas fa-times"></i>
+    </a>
+
     <div class="flex justify-center">
         <div class="auth-toggle mt-4">
             <a href="{{ route('login') }}" class="toggle-inactive">LOGIN</a>
@@ -96,7 +86,6 @@
         <p class="text-gray-500 font-medium mb-6">Lengkapi detail informasi akun Anda</p>
     </div>
 
-    {{-- Alert Error --}}
     @if ($errors->any())
         <div class="mb-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 rounded-r-xl">
             <ul class="list-disc list-inside text-sm space-y-1">
@@ -135,12 +124,9 @@
                 <div class="relative">
                     <select name="jurusan" class="input-field-plain appearance-none cursor-pointer pr-10" required>
                         <option value="" disabled {{ old('jurusan') ? '' : 'selected' }}>Pilih Jurusan</option>
-                        <option value="Teknologi Informasi"
-                            {{ old('jurusan') == 'Teknologi Informasi' ? 'selected' : '' }}>Teknologi Informasi</option>
-                        <option value="Teknologi Pertanian"
-                            {{ old('jurusan') == 'Teknologi Pertanian' ? 'selected' : '' }}>Teknologi Pertanian</option>
-                        <option value="Produksi Pertanian" {{ old('jurusan') == 'Produksi Pertanian' ? 'selected' : '' }}>
-                            Produksi Pertanian</option>
+                        <option value="Teknologi Informasi" {{ old('jurusan') == 'Teknologi Informasi' ? 'selected' : '' }}>Teknologi Informasi</option>
+                        <option value="Teknologi Pertanian" {{ old('jurusan') == 'Teknologi Pertanian' ? 'selected' : '' }}>Teknologi Pertanian</option>
+                        <option value="Produksi Pertanian" {{ old('jurusan') == 'Produksi Pertanian' ? 'selected' : '' }}>Produksi Pertanian</option>
                     </select>
                     <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                         <i class="fas fa-chevron-down text-[10px]"></i>
@@ -152,12 +138,9 @@
                 <div class="relative">
                     <select name="prodi" class="input-field-plain appearance-none cursor-pointer pr-10" required>
                         <option value="" disabled {{ old('prodi') ? '' : 'selected' }}>Pilih Prodi</option>
-                        <option value="Teknik Informatika" {{ old('prodi') == 'Teknik Informatika' ? 'selected' : '' }}>
-                            Teknik Informatika</option>
-                        <option value="Manajemen Informatika"
-                            {{ old('prodi') == 'Manajemen Informatika' ? 'selected' : '' }}>Manajemen Informatika</option>
-                        <option value="Teknik Komputer" {{ old('prodi') == 'Teknik Komputer' ? 'selected' : '' }}>Teknik
-                            Komputer</option>
+                        <option value="Teknik Informatika" {{ old('prodi') == 'Teknik Informatika' ? 'selected' : '' }}>Teknik Informatika</option>
+                        <option value="Manajemen Informatika" {{ old('prodi') == 'Manajemen Informatika' ? 'selected' : '' }}>Manajemen Informatika</option>
+                        <option value="Teknik Komputer" {{ old('prodi') == 'Teknik Komputer' ? 'selected' : '' }}>Teknik Komputer</option>
                     </select>
                     <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                         <i class="fas fa-chevron-down text-[10px]"></i>
@@ -169,17 +152,10 @@
                 <div class="relative">
                     <select name="angkatan" class="input-field-plain appearance-none cursor-pointer pr-10" required>
                         <option value="" disabled {{ old('angkatan') ? '' : 'selected' }}>Pilih Tahun</option>
-
-                        @php
-                            $tahunSekarang = date('Y');
-                            $rentangTahun = 5; // Menampilkan 5 tahun terakhir
-                        @endphp
-
+                        @php $tahunSekarang = date('Y'); $rentangTahun = 5; @endphp
                         @for ($i = 0; $i < $rentangTahun; $i++)
                             @php $tahun = $tahunSekarang - $i; @endphp
-                            <option value="{{ $tahun }}" {{ old('angkatan') == $tahun ? 'selected' : '' }}>
-                                {{ $tahun }}
-                            </option>
+                            <option value="{{ $tahun }}" {{ old('angkatan') == $tahun ? 'selected' : '' }}>{{ $tahun }}</option>
                         @endfor
                     </select>
                     <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
@@ -202,16 +178,14 @@
             </div>
             <div>
                 <label class="label-register"><i class="fas fa-shield-alt mr-2"></i>Konfirmasi</label>
-                <input type="password" name="password_confirmation" class="input-field-plain" placeholder="••••••••"
-                    required>
+                <input type="password" name="password_confirmation" class="input-field-plain" placeholder="••••••••" required>
             </div>
         </div>
 
         <div class="flex items-center space-x-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
             <input type="checkbox" id="agree" name="agree"
                 class="w-5 h-5 rounded border-gray-300 text-blue-900 focus:ring-blue-900 cursor-pointer" required>
-            <label for="agree"
-                class="mb-0 normal-case font-semibold text-slate-500 text-[11px] leading-tight cursor-pointer">
+            <label for="agree" class="mb-0 normal-case font-semibold text-slate-500 text-[11px] leading-tight cursor-pointer">
                 Saya menyatakan bahwa data yang saya masukkan adalah benar sesuai data akademik.
             </label>
         </div>
@@ -220,7 +194,6 @@
     </form>
 
     <p class="text-center mt-10 text-sm text-gray-500 font-medium">
-        Sudah Punya Akun? <a href="{{ route('login') }}" class="text-blue-900 font-extrabold hover:underline">Masuk
-            Disini</a>
+        Sudah Punya Akun? <a href="{{ route('login') }}" class="text-blue-900 font-extrabold hover:underline">Masuk Disini</a>
     </p>
 @endsection

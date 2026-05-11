@@ -1,4 +1,4 @@
-<section id="pengaturan-section" class="hidden flex-1 overflow-y-auto custom-scroll pr-4 pb-10">
+<section id="pengaturan-section" class="hidden flex-1 overflow-y-auto" style="padding-right: 16px; padding-bottom: 40px;">
     {{-- ✅ NOTIFIKASI KHUSUS PENGATURAN --}}
     @if (session('pengaturan_success'))
         <div id="pengaturan-alert"

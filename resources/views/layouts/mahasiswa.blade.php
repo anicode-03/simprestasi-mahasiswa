@@ -26,10 +26,29 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-main);
             color: #1e293b;
+            overflow: hidden !important;
+            height: 100vh !important;
         }
 
         .sidebar {
             background-color: #1e3a8a;
+        }
+
+        /* ===== SIDEBAR FIXED - KAKU ===== */
+        .sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 280px !important;
+            height: 100vh !important;
+            z-index: 100 !important;
+            background-color: #1e3a8a;
+            overflow: hidden !important;
+        }
+
+        /* Main content */
+        main {
+            margin-left: 280px !important;
         }
 
         .nav-link {
@@ -596,7 +615,7 @@
             background-color: rgba(220, 252, 231, 0.1);
         }
 
-        /* ===== MODAL STYLES (TIDAK FULL SCREEN) ===== */
+        /* ===== MODAL STYLES ===== */
         #modalCatatanDetail,
         #modalUpdatePrestasi,
         #modal-edit-prestasi {
@@ -628,7 +647,6 @@
             justify-content: center !important;
         }
 
-        /* Modal Catatan - Ukuran kecil */
         #modalCatatanDetail .modal-box {
             background: white;
             border-radius: 28px;
@@ -642,7 +660,6 @@
             animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        /* Modal Update - Ukuran sedang (800px) */
         #modalUpdatePrestasi .modal-container {
             position: relative;
             width: 95%;
@@ -658,7 +675,6 @@
             animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        /* Gradient top bar */
         #modalUpdatePrestasi .gradient-bar {
             position: absolute;
             top: 0;
@@ -669,7 +685,6 @@
             z-index: 10;
         }
 
-        /* Modal Edit */
         #modal-edit-prestasi .modal-box {
             position: relative;
             width: 95%;
@@ -683,7 +698,6 @@
             animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        /* Scroll area untuk modal update */
         #modalUpdatePrestasi .modal-scroll {
             flex: 1;
             overflow-y: auto;
@@ -703,7 +717,33 @@
             border-radius: 10px;
         }
 
-        /* Responsive */
+        /* ===== TOMBOL MODAL SELALU TERLIHAT ===== */
+        #imgPreviewModal #imgDownloadBtn,
+        #modalPDF #pdfDownloadBtn {
+            opacity: 1 !important;
+            visibility: visible !important;
+            background: #1e3a8a !important;
+            color: white !important;
+        }
+
+        #imgPreviewModal #imgDownloadBtn:hover,
+        #modalPDF #pdfDownloadBtn:hover {
+            background: #1e40af !important;
+        }
+
+        #imgPreviewModal.hidden,
+        #modalPDF.hidden {
+            display: none !important;
+        }
+
+        #imgPreviewModal:not(.hidden),
+        #modalPDF:not(.hidden) {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        /* ===== RESPONSIVE ===== */
         @media (max-width: 768px) {
             #modalCatatanDetail .modal-box {
                 width: 95%;
@@ -740,7 +780,6 @@
             }
         }
 
-        /* Fix overflow */
         main,
         #pengajuan-section,
         #subtab-history {
@@ -815,19 +854,96 @@
             background-clip: text;
         }
 
-        /* Modal Preview Gambar */
-        #imgPreviewModal {
-            backdrop-filter: blur(8px);
-            animation: fadeIn 0.2s ease;
+        /* Header tabel sticky - tidak bergerak saat scroll */
+        table thead {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 20 !important;
         }
 
-        #imgPreviewModal img {
-            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        table thead tr {
+            background-color: #f8fafc !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
         }
 
-        #imgPreviewModal .preview-close-btn:hover {
+        #popupContent {
+            overscroll-behavior: none !important;
+            -webkit-overflow-scrolling: auto !important;
+        }
+
+        #popupContent::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        /* ===== SLIDER BUTTONS ===== */
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
             background: rgba(255, 255, 255, 0.4);
-            transform: scale(1.1);
+            color: #1e3a8a;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+            opacity: 0;
+            backdrop-filter: blur(4px);
+        }
+
+        .group:hover .slider-btn,
+        .relative:hover .slider-btn {
+            opacity: 1;
+        }
+
+        .slider-btn:hover {
+            background: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ===== LINE CLAMP ===== */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ===== HIDE SCROLLBAR ===== */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* ===== MODAL FULL SCREEN GAMBAR ===== */
+        #imgFullModal {
+            display: none;
+        }
+
+        #imgFullModal.flex {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        #imgFullModal.hidden {
+            display: none !important;
+        }
+
+        #imgFullSrc {
+            transition: transform 0.3s ease;
+        }
+
+        #imgFullSrc:hover {
+            transform: scale(1.02);
         }
     </style>
 </head>
@@ -841,11 +957,9 @@
     @include('mahasiswa.partials.avatar')
     @include('mahasiswa.partials.sidebar')
 
-    <main class="ml-[5px] flex-1 p-10 h-screen flex flex-col gap-8 min-h-0" style="overflow: visible;">
-
+    <main class="ml-[5px] flex-1 p-10 h-screen flex flex-col gap-6 min-h-0 overflow-hidden">
         @include('mahasiswa.partials.header')
         @yield('sections')
-
     </main>
 
     @stack('modals')

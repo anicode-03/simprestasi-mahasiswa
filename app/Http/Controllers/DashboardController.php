@@ -80,7 +80,6 @@ class DashboardController extends Controller
             return redirect()->route('profile.edit')->with('error', 'Lengkapi data mahasiswa terlebih dahulu');
         }
 
-        // ✅ GUNAKAN 'buktis' (sesuai nama method di model)
         $query = Prestasi::with(['kategori', 'tingkat', 'capaian', 'buktis'])
             ->where('mahasiswa_id', $user->mahasiswa->id)
             ->latest();

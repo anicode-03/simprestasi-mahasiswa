@@ -8,4 +8,5 @@
 
 @push('modals')
     @include('mahasiswa.partials.modals')
+    @include('components.popup')
 @endpush

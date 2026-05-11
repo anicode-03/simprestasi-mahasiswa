@@ -1,247 +1,192 @@
 <!-- HISTORY TAB -->
-<div id="subtab-history" role="tabpanel" class="hidden flex-1 overflow-y-auto custom-scroll pb-10"
-    style="overflow: visible;">
-    <div class="bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden shadow-sm">
-        <div class="overflow-x-auto overflow-y-auto max-h-[600px]">
+<div id="subtab-history" role="tabpanel" class="hidden h-full overflow-y-auto">
+    <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden" style="min-height: 500px;">
+        {{-- SCROLL AREA --}}
+        <div class="overflow-y-auto" style="height: calc(100vh - 220px); min-height: 400px;">
             <table class="w-full text-left" aria-label="Riwayat pengajuan prestasi">
-                <thead class="sticky top-0 z-10">
-                    <tr class="bg-slate-50 border-b border-slate-200">
-                        <th scope="col"
-                            class="px-6 py-4 text-[10px] font-black text-blue-900/40 uppercase tracking-widest">
+                <thead class="sticky top-0 z-20">
+                    <tr class="bg-slate-50 border-b-2 border-slate-200">
+                        <th class="px-5 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[35%]">
                             Kompetisi</th>
-                        <th scope="col"
-                            class="px-4 py-4 text-[10px] font-black text-blue-900/40 uppercase tracking-widest text-center">
+                        <th
+                            class="px-3 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[12%]">
                             Capaian</th>
-                        <th scope="col"
-                            class="px-4 py-4 text-[10px] font-black text-blue-900/40 uppercase tracking-widest text-center">
+                        <th
+                            class="px-3 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[12%]">
                             Tingkat</th>
-                        <th scope="col"
-                            class="px-4 py-4 text-[10px] font-black text-blue-900/40 uppercase tracking-widest text-center">
+                        <th
+                            class="px-3 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[13%]">
                             Status</th>
-                        <th scope="col"
-                            class="px-4 py-4 text-[10px] font-black text-blue-900/40 uppercase tracking-widest text-center">
+                        <th
+                            class="px-3 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[13%]">
                             Catatan</th>
-                        <th scope="col"
-                            class="px-4 py-4 text-[10px] font-black text-blue-900/40 uppercase tracking-widest text-center">
+                        <th
+                            class="px-3 py-3.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[15%]">
                             Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody>
                     @forelse($prestasi as $item)
-                        <tr
-                            class="hover:bg-blue-50/30 transition group
-                            {{ $item->status === 'revisi' ? 'bg-amber-50/20' : '' }}
-                            {{ $item->status === 'ditolak' ? 'bg-rose-50/20' : '' }}
-                            {{ $item->status === 'disetujui' ? 'bg-emerald-50/20' : '' }}">
+                        @php
+                            // Data untuk popup detail
+                            $detailData = [
+                                'id' => $item->id,
+                                'nama_kompetisi' => $item->nama_kompetisi,
+                                'penyelenggara' => $item->penyelenggara,
+                                'lokasi' => $item->lokasi,
+                                'tanggal_pelaksanaan' => $item->tanggal_pelaksanaan
+                                    ? $item->tanggal_pelaksanaan->format('d F Y')
+                                    : '-',
+                                'deskripsi' => $item->deskripsi,
+                                'dosen_pembimbing' => $item->dosen_pembimbing,
+                                'status' => $item->status,
+                                'nama' => $item->mahasiswa->user->name ?? '',
+                                'nim' => $item->mahasiswa->nim ?? '',
+                                'jurusan' => $item->mahasiswa->jurusan ?? '',
+                                'link_pendukung' => $item->link_pendukung ?? '',
+                                'prodi' => $item->mahasiswa->prodi ?? ($item->mahasiswa->jurusan ?? ''),
+                                'capaian' => $item->capaian->nama_capaian ?? '',
+                                'tingkat' => $item->tingkat->nama_tingkat ?? '',
+                                'buktis' => $item->buktis
+                                    ->map(function ($b) {
+                                        return [
+                                            'id' => $b->id,
+                                            'file_path' => $b->file_path,
+                                            'tipe_file' => $b->tipe_file,
+                                        ];
+                                    })
+                                    ->values()
+                                    ->toArray(),
+                            ];
 
-                            {{-- KOLOM 1: Informasi Kompetisi --}}
-                            <td class="px-6 py-4">
-                                <div class="flex items-start gap-3">
-                                    {{-- Status indicator --}}
-                                    <div class="mt-0.5 shrink-0">
-                                        @if ($item->status === 'revisi')
-                                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"
-                                                title="Perlu revisi"></span>
-                                        @elseif($item->status === 'ditolak')
-                                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"
-                                                title="Ditolak"></span>
-                                        @elseif($item->status === 'disetujui')
-                                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"
-                                                title="Disetujui"></span>
-                                        @else
-                                            <span class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"
-                                                title="Pending"></span>
-                                        @endif
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="text-sm font-bold text-slate-800 truncate">{{ $item->nama_kompetisi }}
-                                        </p>
-                                        <p class="text-[11px] text-slate-400 mt-0.5">
-                                            {{ $item->penyelenggara }}
-                                            @if ($item->lokasi)
-                                                <span class="mx-1">·</span> {{ $item->lokasi }}
-                                            @endif
-                                            <span class="mx-1">·</span>
-                                            {{ \Carbon\Carbon::parse($item->tanggal_pelaksanaan)->format('Y') }}
-                                        </p>
-                                        {{-- Kategori badge kecil --}}
-                                        <span
-                                            class="inline-block mt-1.5 px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md text-[10px] font-bold">
-                                            {{ $item->kategori->nama_kategori ?? '-' }}
-                                        </span>
-                                    </div>
-                                </div>
+                            // Data untuk modal update
+                            $updateData = [
+                                'id' => $item->id,
+                                'nama_kompetisi' => $item->nama_kompetisi,
+                                'penyelenggara' => $item->penyelenggara,
+                                'tanggal_pelaksanaan' => $item->tanggal_pelaksanaan
+                                    ? $item->tanggal_pelaksanaan->format('Y-m-d')
+                                    : '',
+                                'kategori_id' => $item->kategori_id,
+                                'tingkat_id' => $item->tingkat_id,
+                                'capaian_id' => $item->capaian_id,
+                                'dosen_pembimbing' => $item->dosen_pembimbing,
+                                'lokasi' => $item->lokasi,
+                                'link_pendukung' => $item->link_pendukung,
+                                'deskripsi' => $item->deskripsi,
+                                'buktis' => $item->buktis
+                                    ->map(function ($b) {
+                                        return [
+                                            'id' => $b->id,
+                                            'name' => basename(str_replace('\\', '/', $b->file_path)),
+                                            'path' => str_replace('\\', '/', $b->file_path),
+                                            'url' => asset('storage/' . str_replace('\\', '/', $b->file_path)),
+                                        ];
+                                    })
+                                    ->values()
+                                    ->toArray(),
+                            ];
+                        @endphp
+
+                        <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                            {{-- Kompetisi --}}
+                            <td class="px-5 py-3">
+                                <p class="text-sm font-semibold text-slate-800 leading-snug">{{ $item->nama_kompetisi }}
+                                </p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">
+                                    {{ $item->penyelenggara }} ·
+                                    {{ \Carbon\Carbon::parse($item->tanggal_pelaksanaan)->format('d/m/Y') }}
+                                </p>
                             </td>
-
-                            {{-- KOLOM 2: Capaian --}}
-                            <td class="px-4 py-4 text-center">
-                                @php
-                                    $namaCapaian = strtolower($item->capaian->nama_capaian ?? '');
-                                    if (str_contains($namaCapaian, '1') || str_contains($namaCapaian, 'pertama')) {
-                                        $warnaBadge = 'bg-yellow-100 text-yellow-700 border-yellow-200';
-                                        $iconCapaian = '🥇';
-                                    } elseif (str_contains($namaCapaian, '2') || str_contains($namaCapaian, 'kedua')) {
-                                        $warnaBadge = 'bg-slate-100 text-slate-600 border-slate-200';
-                                        $iconCapaian = '🥈';
-                                    } elseif (str_contains($namaCapaian, '3') || str_contains($namaCapaian, 'ketiga')) {
-                                        $warnaBadge = 'bg-orange-100 text-orange-700 border-orange-200';
-                                        $iconCapaian = '🥉';
-                                    } else {
-                                        $warnaBadge = 'bg-blue-50 text-blue-600 border-blue-100';
-                                        $iconCapaian = '🏅';
-                                    }
-                                @endphp
+                            {{-- Capaian --}}
+                            <td class="px-3 py-3 text-center">
                                 <span
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black border {{ $warnaBadge }}">
-                                    <span class="text-xs">{{ $iconCapaian }}</span>
-                                    {{ $item->capaian->nama_capaian ?? 'N/A' }}
-                                </span>
+                                    class="text-xs font-semibold text-slate-700">{{ $item->capaian->nama_capaian ?? '-' }}</span>
                             </td>
-
-                            {{-- KOLOM 3: Tingkat --}}
-                            <td class="px-4 py-4 text-center">
-                                @php
-                                    $tingkatLower = strtolower($item->tingkat->nama_tingkat ?? '');
-                                    if (str_contains($tingkatLower, 'internasional')) {
-                                        $tingkatColor = 'bg-purple-100 text-purple-600 border-purple-200';
-                                        $tingkatIcon = '🌍';
-                                    } elseif (str_contains($tingkatLower, 'nasional')) {
-                                        $tingkatColor = 'bg-emerald-100 text-emerald-600 border-emerald-200';
-                                        $tingkatIcon = '🇮🇩';
-                                    } elseif (str_contains($tingkatLower, 'provinsi')) {
-                                        $tingkatColor = 'bg-blue-100 text-blue-600 border-blue-200';
-                                        $tingkatIcon = '🏙️';
-                                    } elseif (str_contains($tingkatLower, 'kabupaten')) {
-                                        $tingkatColor = 'bg-orange-100 text-orange-600 border-orange-200';
-                                        $tingkatIcon = '🏘️';
-                                    } else {
-                                        $tingkatColor = 'bg-slate-100 text-slate-500 border-slate-200';
-                                        $tingkatIcon = '📍';
-                                    }
-                                @endphp
-                                <span
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $tingkatColor }}">
-                                    <span class="text-xs">{{ $tingkatIcon }}</span>
-                                    {{ $item->tingkat->nama_tingkat ?? 'N/A' }}
-                                </span>
+                            {{-- Tingkat --}}
+                            <td class="px-3 py-3 text-center">
+                                <span class="text-xs text-slate-600">{{ $item->tingkat->nama_tingkat ?? '-' }}</span>
                             </td>
-
-                            {{-- KOLOM 4: Status --}}
-                            <td class="px-4 py-4 text-center">
+                            {{-- Status --}}
+                            <td class="px-3 py-3 text-center">
                                 @php
                                     $status = strtolower($item->status ?? '');
-                                    if ($status === 'pending' || str_contains($status, 'menunggu')) {
-                                        $statusColor = 'bg-slate-100 text-slate-500';
-                                        $statusIcon = 'fa-clock';
-                                        $statusText = 'Pending';
-                                    } elseif ($status === 'disetujui' || str_contains($status, 'setuju')) {
-                                        $statusColor = 'bg-emerald-100 text-emerald-600';
-                                        $statusIcon = 'fa-check-circle';
-                                        $statusText = 'Disetujui';
-                                    } elseif ($status === 'ditolak' || str_contains($status, 'tolak')) {
-                                        $statusColor = 'bg-rose-100 text-rose-600';
-                                        $statusIcon = 'fa-times-circle';
-                                        $statusText = 'Ditolak';
+                                    if ($status === 'disetujui') {
+                                        $badge = 'bg-emerald-50 text-emerald-600 border-emerald-200';
+                                        $text = 'Disetujui';
+                                    } elseif ($status === 'ditolak') {
+                                        $badge = 'bg-red-50 text-red-600 border-red-200';
+                                        $text = 'Ditolak';
                                     } elseif ($status === 'revisi') {
-                                        $statusColor = 'bg-amber-100 text-amber-600';
-                                        $statusIcon = 'fa-redo-alt';
-                                        $statusText = 'Revisi';
+                                        $badge = 'bg-amber-50 text-amber-600 border-amber-200';
+                                        $text = 'Revisi';
                                     } else {
-                                        $statusColor = 'bg-blue-100 text-blue-600';
-                                        $statusIcon = 'fa-info-circle';
-                                        $statusText = $item->status;
+                                        $badge = 'bg-slate-100 text-slate-500 border-slate-200';
+                                        $text = 'Pending';
                                     }
                                 @endphp
                                 <span
-                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black {{ $statusColor }}">
-                                    <i class="fas {{ $statusIcon }} text-[9px]"></i>
-                                    {{ $statusText }}
-                                </span>
+                                    class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $badge }}">{{ $text }}</span>
                             </td>
-
-                            {{-- KOLOM 5: Catatan Admin --}}
-                            <td class="px-4 py-4 text-center">
+                            {{-- Catatan --}}
+                            <td class="px-3 py-3 text-center">
                                 @if ($item->catatan_admin && in_array($item->status, ['revisi', 'ditolak']))
                                     <button onclick="showCatatanDetail(event, '{{ $item->id }}')"
-                                        class="inline-flex items-center justify-center w-9 h-9 rounded-xl transition-all
-                                        {{ $item->status === 'revisi' ? 'bg-amber-100 text-amber-600 hover:bg-amber-200' : 'bg-rose-100 text-rose-600 hover:bg-rose-200' }}"
+                                        class="w-8 h-8 flex items-center justify-center rounded-lg text-amber-500 hover:bg-amber-50 transition-all"
                                         title="Lihat catatan admin">
-                                        <i class="fas fa-sticky-note text-sm"></i>
+                                        <i class="fas fa-sticky-note"></i>
                                     </button>
-                                @elseif($item->status === 'disetujui')
-                                    <span
-                                        class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-50 text-emerald-400"
-                                        title="Disetujui">
-                                        <i class="fas fa-check text-sm"></i>
-                                    </span>
                                 @else
-                                    <span class="text-[10px] text-slate-300">-</span>
+                                    <span class="text-slate-300">-</span>
                                 @endif
                             </td>
-
-                            {{-- KOLOM 6: Aksi --}}
-                            <td class="px-4 py-4 text-center">
+                            {{-- Aksi --}}
+                            <td class="px-3 py-3">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    {{-- Tombol Update --}}
+                                    {{-- Lihat Detail --}}
+                                    <button type="button" data-detail="{{ base64_encode(json_encode($detailData)) }}"
+                                        onclick="showDetailPopup(JSON.parse(atob(this.getAttribute('data-detail'))))"
+                                        class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all"
+                                        title="Lihat detail">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+
+                                    {{-- Update --}}
                                     @if (in_array($item->status, ['revisi', 'pending']))
                                         <button type="button"
-                                            onclick="openUpdateModal({{ json_encode([
-                                                'id' => $item->id,
-                                                'nama_kompetisi' => $item->nama_kompetisi,
-                                                'penyelenggara' => $item->penyelenggara,
-                                                'tanggal_pelaksanaan' => $item->tanggal_pelaksanaan ? $item->tanggal_pelaksanaan->format('Y-m-d') : '',
-                                                'kategori_id' => $item->kategori_id,
-                                                'tingkat_id' => $item->tingkat_id,
-                                                'capaian_id' => $item->capaian_id,
-                                                'dosen_pembimbing' => $item->dosen_pembimbing,
-                                                'lokasi' => $item->lokasi,
-                                                'link_pendukung' => $item->link_pendukung,
-                                                'deskripsi' => $item->deskripsi,
-                                                'buktis' => $item->buktis->map(function ($b) {
-                                                        return [
-                                                            'id' => $b->id,
-                                                            'name' => basename(str_replace('\\', '/', $b->file_path)),
-                                                            'path' => str_replace('\\', '/', $b->file_path),
-                                                            'url' => asset('storage/' . str_replace('\\', '/', $b->file_path)),
-                                                        ];
-                                                    })->values()->toArray(),
-                                            ]) }})"
-                                            class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all"
-                                            title="Update prestasi">
-                                            <i class="fas fa-pen text-xs"></i>
+                                            data-update="{{ base64_encode(json_encode($updateData)) }}"
+                                            onclick="openUpdateModal(JSON.parse(atob(this.getAttribute('data-update'))))"
+                                            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all"
+                                            title="Update">
+                                            <i class="fas fa-pen"></i>
                                         </button>
                                     @endif
 
-                                    {{-- Tombol Hapus --}}
+                                    {{-- Hapus --}}
                                     @if ($item->status !== 'disetujui')
                                         <form action="{{ route('mahasiswa.prestasi.destroy', $item->id) }}"
-                                            method="POST" class="inline-flex"
-                                            onsubmit="return confirm('Hapus prestasi ini?');">
-                                            @csrf
-                                            @method('DELETE')
+                                            method="POST" onsubmit="return confirm('Hapus prestasi ini?');">
+                                            @csrf @method('DELETE')
                                             <button type="submit"
-                                                class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all"
-                                                title="Hapus prestasi">
-                                                <i class="fas fa-trash-alt text-xs"></i>
+                                                class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
+                                                title="Hapus">
+                                                <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
-                                    @else
-                                        <span
-                                            class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-50 text-slate-300 cursor-not-allowed"
-                                            title="Prestasi disetujui">
-                                            <i class="fas fa-trash-alt text-xs"></i>
-                                        </span>
                                     @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-20 text-slate-400">
-                                <div class="flex flex-col items-center justify-center">
-                                    <i class="fas fa-history text-4xl mb-4 opacity-10"></i>
-                                    <p class="font-bold text-sm uppercase tracking-widest opacity-40">Belum ada riwayat
-                                        prestasi</p>
+                            <td colspan="6" class="text-center py-20">
+                                <div class="flex flex-col items-center">
+                                    <div
+                                        class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
+                                        <i class="fas fa-trophy text-2xl text-slate-300"></i>
+                                    </div>
+                                    <p class="text-slate-400 font-semibold">Belum ada prestasi</p>
+                                    <p class="text-xs text-slate-300 mt-1">Riwayat pengajuan akan muncul di sini</p>
                                 </div>
                             </td>
                         </tr>
@@ -250,10 +195,9 @@
             </table>
         </div>
         @if ($prestasi->hasPages())
-            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
+            <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex justify-center">
                 {{ $prestasi->links() }}
             </div>
         @endif
     </div>
 </div>
-{{-- ⬆️ HISTORY TAB BERAKHIR DISINI ⬆️ --}}

@@ -51,14 +51,16 @@
             </div>
         </div>
 
-        <div class="flex justify-between items-center mt-8">
-            <button onclick="prevPage()"
-                class="bg-[#00c2cb] text-white px-6 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition shadow-md">
-                <i class="fas fa-chevron-left mr-2"></i> Previous
+        {{-- Pagination --}}
+        <div id="paginationContainer" class="flex justify-center items-center gap-4 mt-8 hidden">
+            <button id="btnPrev" onclick="prevPage()"
+                class="bg-[#1e3a8a] text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-900 transition shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fas fa-chevron-left mr-2"></i> Sebelumnya
             </button>
-            <button onclick="nextPage()"
-                class="bg-[#3b82f6] text-white px-6 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition shadow-md">
-                Next <i class="fas fa-chevron-right ml-2"></i>
+            <span id="pageInfo" class="text-sm font-bold text-slate-500"></span>
+            <button id="btnNext" onclick="nextPage()"
+                class="bg-[#1e3a8a] text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-900 transition shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+                Selanjutnya <i class="fas fa-chevron-right ml-2"></i>
             </button>
         </div>
     </main>

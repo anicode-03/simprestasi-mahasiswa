@@ -93,7 +93,7 @@ class PrestasiController extends Controller
             }
         }
 
-        // ✅ Session key khusus pengajuan
+        // Session key khusus pengajuan
         return redirect()->back()->with([
             'pengajuan_success' => 'Prestasi berhasil diajukan! Menunggu verifikasi admin.',
             'last_section' => 'pengajuan'
@@ -245,7 +245,7 @@ class PrestasiController extends Controller
             }
         }
 
-        // ✅ Session key khusus pengajuan (history)
+        // Session key khusus pengajuan (history)
         return redirect()->route('mahasiswa.dashboard')->with([
             'pengajuan_success' => 'Data prestasi berhasil diperbarui!',
             'last_section' => 'pengajuan'
@@ -267,7 +267,7 @@ class PrestasiController extends Controller
         // Hapus data prestasi
         $prestasi->delete();
 
-        // ✅ Session key khusus pengajuan (history)
+        // Session key khusus pengajuan (history)
         return redirect()->route('mahasiswa.dashboard')->with([
             'pengajuan_success' => 'Data prestasi berhasil dihapus!',
             'last_section' => 'pengajuan'

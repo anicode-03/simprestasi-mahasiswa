@@ -30,8 +30,9 @@
             height: 100%;
         }
 
+        /* ─── LEFT SIDE: ukuran sama dengan right ─── */
         .left-side {
-            flex: 1;
+            flex: 1;                    /* sama dengan right-side */
             background-color: #1e3a8a;
             display: flex;
             flex-direction: column;
@@ -43,16 +44,52 @@
             position: relative;
         }
 
+        /* ─── RIGHT SIDE: kartu putih, ukuran = flex:1 ─── */
         .right-side {
+            flex: 1;                    /* SAMA dengan left-side */
             background-color: white;
-            flex: 1.2;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 80px;
+            padding: 60px 70px;
             border-radius: 80px 0 0 80px;
             z-index: 10;
             box-shadow: -20px 0 50px rgba(0, 0, 0, 0.2);
+            position: relative;        /* untuk posisi tombol X */
+        }
+
+        /* ─── Tombol X Kembali ke Beranda ─── */
+        .close-btn {
+            position: absolute;
+            top: 28px;
+            right: 32px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.25s;
+            border: 2px solid #e5e7eb;
+            z-index: 20;
+        }
+
+        .close-btn:hover {
+            background: #1e3a8a;
+            color: white;
+            border-color: #1e3a8a;
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(30, 58, 138, 0.3);
+        }
+
+        /* ─── Inner content wrapper di kanan ─── */
+        .right-inner {
+            width: 100%;
+            max-width: 440px;
         }
 
         /* ─── Auth Toggle ─── */
@@ -97,6 +134,14 @@
             font-size: 0.85rem;
             color: #1e3a8a;
             margin-bottom: 0.6rem;
+        }
+
+        .label-register {
+            display: block;
+            font-weight: 700;
+            font-size: 0.82rem;
+            color: #1e3a8a;
+            margin-bottom: 0.5rem;
         }
 
         .input-group {
@@ -188,9 +233,13 @@
             @yield('left_content')
         </div>
 
-        {{-- Sisi Kanan: Form --}}
+        {{-- Sisi Kanan: Form dalam kartu putih --}}
         <div class="right-side">
-            <div class="w-full max-w-md">
+
+            {{-- Tombol X: di-render dari child view melalui @yield --}}
+            {{-- (child menaruh .close-btn di dalam @section('right_content')) --}}
+
+            <div class="right-inner">
                 @yield('right_content')
             </div>
         </div>

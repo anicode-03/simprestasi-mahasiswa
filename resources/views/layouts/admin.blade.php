@@ -439,6 +439,24 @@
             border-radius: 16px;
             box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
         }
+
+        /* Modal PDF Viewer - Fix Height */
+        #modalPDF .flex-1 {
+            min-height: 70vh;
+            height: calc(90vh - 120px);
+            /* Kurangi header + padding */
+        }
+
+        #modalPDF iframe {
+            width: 100%;
+            height: 100%;
+            min-height: 500px;
+        }
+
+        #modalPDF .bg-slate-50 {
+            height: 100%;
+            overflow: hidden;
+        }
     </style>
 </head>
 

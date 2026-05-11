@@ -68,12 +68,12 @@
         }
 
         container.innerHTML = files.map((file, index) => {
-            // ✅ Deteksi apakah file gambar
             const ext = file.name ? file.name.split('.').pop().toLowerCase() : '';
             const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'].includes(ext);
+            const isPDF = ext === 'pdf';
 
             let iconBg, iconFa;
-            if (ext === 'pdf') {
+            if (isPDF) {
                 iconBg = 'bg-rose-100 text-rose-600';
                 iconFa = 'fa-file-pdf';
             } else if (isImage) {
@@ -85,46 +85,51 @@
             }
 
             return `
-        <div class="file-card-edit" id="update-file-${index}">
-            ${isImage ? `
-                {{-- ✅ Preview thumbnail untuk gambar --}}
-                <div class="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 shrink-0">
-                    <img src="${file.url}" class="w-full h-full object-cover" alt="Preview" 
-                        onerror="this.style.display='none'; this.parentElement.querySelector('.file-icon').style.display='flex';">
-                    <div class="file-icon w-full h-full rounded-lg ${iconBg} flex items-center justify-center text-sm" style="display: none;">
-                        <i class="fas ${iconFa}"></i>
-                    </div>
+            <div class="file-card-edit" id="update-file-${index}">
+                ${isImage ? `
+                        <div class="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 shrink-0">
+                            <img src="${file.url}" class="w-full h-full object-cover" alt="Preview" 
+                                onerror="this.style.display='none'; this.parentElement.querySelector('.file-icon').style.display='flex';">
+                            <div class="file-icon w-full h-full rounded-lg ${iconBg} flex items-center justify-center text-sm" style="display: none;">
+                                <i class="fas ${iconFa}"></i>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="w-8 h-8 rounded-lg ${iconBg} flex items-center justify-center text-sm">
+                            <i class="fas ${iconFa}"></i>
+                        </div>
+                    `}
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold text-slate-700 truncate">${file.name || 'File'}</p>
+                    <p class="text-[10px] text-slate-400">Bukti Prestasi · ${ext.toUpperCase()}</p>
                 </div>
-            ` : `
-                <div class="w-8 h-8 rounded-lg ${iconBg} flex items-center justify-center text-sm">
-                    <i class="fas ${iconFa}"></i>
-                </div>
-            `}
-            <div class="flex-1 min-w-0">
-                <p class="text-xs font-bold text-slate-700 truncate">${file.name || 'File'}</p>
-                <p class="text-[10px] text-slate-400">Bukti Prestasi · ${ext.toUpperCase()}</p>
-            </div>
-            ${isImage ? `
-                {{-- ✅ Tombol preview untuk gambar --}}
-                <button type="button" onclick="previewImg('${file.url}', '${file.name}')" 
-                    class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition-all"
-                    title="Lihat gambar">
-                    <i class="fas fa-eye text-[10px]"></i>
+                
+                ${isImage ? `
+                        <button type="button" onclick="event.stopPropagation(); previewImg('${file.url}', '${file.name}')" 
+                            class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition-all"
+                            title="Lihat gambar">
+                            <i class="fas fa-eye text-[10px]"></i>
+                        </button>
+                    ` : (isPDF ? `
+                        <button type="button" onclick="event.stopPropagation(); openPDF('${file.url}', '${file.name}')" 
+                            class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center hover:bg-rose-200 transition-all"
+                            title="Lihat PDF">
+                            <i class="fas fa-eye text-[10px]"></i>
+                        </button>
+                    ` : `
+                        <a href="${file.url}" download 
+                            class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200 transition-all"
+                            title="Download file"
+                            onclick="event.stopPropagation();">
+                            <i class="fas fa-download text-[10px]"></i>
+                        </a>
+                    `)}
+                
+                <button type="button" onclick="event.stopPropagation(); markUpdateFileForDeletion(${index}, '${file.id}')" 
+                        class="remove-btn" title="Hapus file ini">
+                    <i class="fas fa-times"></i>
                 </button>
-            ` : `
-                {{-- Tombol buka di tab baru untuk non-gambar --}}
-                <a href="${file.url}" target="_blank" 
-                    class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition-all"
-                    title="Buka file">
-                    <i class="fas fa-external-link-alt text-[10px]"></i>
-                </a>
-            `}
-            <button type="button" onclick="markUpdateFileForDeletion(${index}, '${file.id}')" 
-                    class="remove-btn" title="Hapus file ini">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        `;
+            </div>`;
         }).join('');
     }
 
@@ -315,27 +320,27 @@
 
         if (!files || files.length === 0) {
             container.innerHTML = `
-                <div class="text-center py-4 text-[11px] text-slate-400 italic">
-                    Belum ada sertifikat yang diupload
-                </div>`;
+                    <div class="text-center py-4 text-[11px] text-slate-400 italic">
+                        Belum ada sertifikat yang diupload
+                    </div>`;
             return;
         }
 
         container.innerHTML = files.map((file, index) => `
-            <div class="file-card-edit" id="cert-file-${index}">
-                <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm">
-                    <i class="fas fa-file-pdf"></i>
+                <div class="file-card-edit" id="cert-file-${index}">
+                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-slate-700 truncate">${file.name || (typeof file === 'string' ? file.split('/').pop() : 'Sertifikat')}</p>
+                        <p class="text-[10px] text-slate-400">PDF Document</p>
+                    </div>
+                    <button type="button" onclick="markFileForDeletion('cert', ${index}, '${file.id || file}')" 
+                            class="remove-btn" title="Hapus file ini">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
-                <div class="flex-1 min-w-0">
-                    <p class="text-xs font-bold text-slate-700 truncate">${file.name || (typeof file === 'string' ? file.split('/').pop() : 'Sertifikat')}</p>
-                    <p class="text-[10px] text-slate-400">PDF Document</p>
-                </div>
-                <button type="button" onclick="markFileForDeletion('cert', ${index}, '${file.id || file}')" 
-                        class="remove-btn" title="Hapus file ini">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        `).join('');
+            `).join('');
     }
 
     function renderExistingPhotoFiles(files) {
@@ -344,9 +349,9 @@
 
         if (!files || files.length === 0) {
             container.innerHTML = `
-                <div class="text-center py-4 text-[11px] text-slate-400 italic w-full">
-                    Belum ada foto yang diupload
-                </div>`;
+                    <div class="text-center py-4 text-[11px] text-slate-400 italic w-full">
+                        Belum ada foto yang diupload
+                    </div>`;
             return;
         }
 
@@ -355,12 +360,12 @@
                 'https://via.placeholder.com/150');
             const name = file.name || (typeof file === 'string' ? file.split('/').pop() : 'Foto');
             return `
-            <div class="photo-card-edit" id="photo-file-${index}">
-                <img src="${url}" class="w-full h-full object-cover" alt="${name}" onerror="this.src='https://via.placeholder.com/150'">
-                <button type="button" onclick="markFileForDeletion('photo', ${index}, '${file.id || file}')" class="remove-btn" title="Hapus foto ini">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>`;
+                <div class="photo-card-edit" id="photo-file-${index}">
+                    <img src="${url}" class="w-full h-full object-cover" alt="${name}" onerror="this.src='https://via.placeholder.com/150'">
+                    <button type="button" onclick="markFileForDeletion('photo', ${index}, '${file.id || file}')" class="remove-btn" title="Hapus foto ini">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>`;
         }).join('');
     }
 
@@ -403,22 +408,22 @@
             if (type === 'cert') {
                 const fileSize = (file.size / 1024 / 1024).toFixed(2);
                 listContainer.innerHTML += `
-                    <div class="file-card-edit bg-blue-50 border-blue-200">
-                        <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm"><i class="fas fa-file-pdf"></i></div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-bold text-slate-700 truncate">${file.name}</p>
-                            <p class="text-[10px] text-slate-400">${fileSize} MB</p>
-                        </div>
-                        <span class="text-[10px] font-bold text-emerald-500"><i class="fas fa-check-circle"></i> Baru</span>
-                    </div>`;
+                        <div class="file-card-edit bg-blue-50 border-blue-200">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm"><i class="fas fa-file-pdf"></i></div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-bold text-slate-700 truncate">${file.name}</p>
+                                <p class="text-[10px] text-slate-400">${fileSize} MB</p>
+                            </div>
+                            <span class="text-[10px] font-bold text-emerald-500"><i class="fas fa-check-circle"></i> Baru</span>
+                        </div>`;
             } else {
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     listContainer.innerHTML += `
-                        <div class="photo-card-edit border-blue-400">
-                            <img src="${e.target.result}" class="w-full h-full object-cover" alt="Preview">
-                            <span class="absolute -top-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full flex items-center justify-center"><i class="fas fa-check text-white text-[8px]"></i></span>
-                        </div>`;
+                            <div class="photo-card-edit border-blue-400">
+                                <img src="${e.target.result}" class="w-full h-full object-cover" alt="Preview">
+                                <span class="absolute -top-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full flex items-center justify-center"><i class="fas fa-check text-white text-[8px]"></i></span>
+                            </div>`;
                 };
                 reader.readAsDataURL(file);
             }
@@ -445,12 +450,12 @@
         toast.setAttribute('role', 'alert');
         toast.innerHTML =
             `
-            <div class="toast-icon"><i class="fas ${toastIcons[type] || 'fa-info'}"></i></div>
-            <div class="flex-1">
-                ${title ? `<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.6;margin-bottom:2px;">${title}</div>` : ''}
-                <div style="font-size:13px;font-weight:600;">${message}</div>
-            </div>
-            <button class="dismiss-btn" style="opacity:.4;font-size:12px;padding:2px 6px;" aria-label="Tutup">&times;</button>`;
+                <div class="toast-icon"><i class="fas ${toastIcons[type] || 'fa-info'}"></i></div>
+                <div class="flex-1">
+                    ${title ? `<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.6;margin-bottom:2px;">${title}</div>` : ''}
+                    <div style="font-size:13px;font-weight:600;">${message}</div>
+                </div>
+                <button class="dismiss-btn" style="opacity:.4;font-size:12px;padding:2px 6px;" aria-label="Tutup">&times;</button>`;
         container.appendChild(toast);
         toast.querySelector('.dismiss-btn').onclick = () => dismissToast(toast);
         setTimeout(() => dismissToast(toast), 4500);
@@ -781,31 +786,31 @@
                 // Preview untuk PDF/Sertifikat
                 const fileSize = (file.size / 1024 / 1024).toFixed(2);
                 previewContainer.innerHTML += `
-                <div class="file-card-edit bg-blue-50 border-blue-200">
-                    <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm">
-                        <i class="fas fa-file-pdf"></i>
+                    <div class="file-card-edit bg-blue-50 border-blue-200">
+                        <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-bold text-slate-700 truncate">${file.name}</p>
+                            <p class="text-[10px] text-slate-400">${fileSize} MB · Baru</p>
+                        </div>
+                        <span class="text-[10px] font-bold text-emerald-500 shrink-0">
+                            <i class="fas fa-check-circle"></i> Dipilih
+                        </span>
                     </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs font-bold text-slate-700 truncate">${file.name}</p>
-                        <p class="text-[10px] text-slate-400">${fileSize} MB · Baru</p>
-                    </div>
-                    <span class="text-[10px] font-bold text-emerald-500 shrink-0">
-                        <i class="fas fa-check-circle"></i> Dipilih
-                    </span>
-                </div>
-            `;
+                `;
             } else {
                 // Preview untuk Foto/Gambar
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     previewContainer.innerHTML += `
-                    <div class="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-emerald-400 shadow-sm">
-                        <img src="${e.target.result}" class="w-full h-full object-cover" alt="Preview">
-                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white">
-                            <i class="fas fa-check text-white text-[7px]"></i>
-                        </span>
-                    </div>
-                `;
+                        <div class="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-emerald-400 shadow-sm">
+                            <img src="${e.target.result}" class="w-full h-full object-cover" alt="Preview">
+                            <span class="absolute -top-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white">
+                                <i class="fas fa-check text-white text-[7px]"></i>
+                            </span>
+                        </div>
+                    `;
                 };
                 reader.readAsDataURL(file);
             }
@@ -840,12 +845,20 @@
     function previewImg(url, caption) {
         const modal = document.getElementById('imgPreviewModal');
         const img = document.getElementById('imgPreviewSrc');
-        const captionEl = document.getElementById('imgPreviewCaption');
+        const titleEl = document.getElementById('imgPreviewTitle');
+        const fileNameEl = document.getElementById('imgPreviewFileName');
+        const downloadBtn = document.getElementById('imgDownloadBtn');
+        const loading = document.getElementById('imgLoading');
 
         if (!modal || !img) return;
 
+        if (loading) loading.style.display = 'flex';
+        img.style.display = 'none';
+
+        titleEl.innerText = 'Preview Gambar';
+        fileNameEl.innerText = caption || 'Dokumentasi Prestasi';
+        downloadBtn.href = url;
         img.src = url;
-        captionEl.innerText = caption || '';
 
         modal.classList.remove('hidden');
         modal.style.display = 'flex';
@@ -855,19 +868,237 @@
     function closeImgPreview() {
         const modal = document.getElementById('imgPreviewModal');
         const img = document.getElementById('imgPreviewSrc');
-
         if (modal) {
             modal.classList.add('hidden');
             modal.style.display = 'none';
             document.body.style.overflow = 'auto';
         }
-        if (img) img.src = '';
+        if (img) {
+            img.src = '';
+            img.style.display = 'none';
+        }
+        const loading = document.getElementById('imgLoading');
+        if (loading) loading.style.display = 'flex';
+    }
+
+    /* ===== PDF VIEWER ===== */
+    function openPDF(url, title) {
+        const modal = document.getElementById('modalPDF');
+        const viewer = document.getElementById('pdfViewer');
+        const pdfTitle = document.getElementById('pdfTitle');
+        const pdfFileName = document.getElementById('pdfFileName');
+        const downloadBtn = document.getElementById('pdfDownloadBtn');
+        const loading = document.getElementById('pdfLoading');
+
+        if (!modal || !viewer) return;
+
+        pdfTitle.innerText = 'Preview PDF';
+        pdfFileName.innerText = title || 'Dokumen PDF';
+        downloadBtn.href = url;
+
+        if (loading) loading.style.display = 'flex';
+        viewer.style.display = 'none';
+
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+
+        fetch(url)
+            .then(response => response.blob())
+            .then(blob => {
+                const blobUrl = URL.createObjectURL(blob);
+                viewer.src = blobUrl;
+                if (loading) loading.style.display = 'none';
+                viewer.style.display = 'block';
+            })
+            .catch(() => {
+                viewer.src = url;
+                if (loading) loading.style.display = 'none';
+                viewer.style.display = 'block';
+            });
+    }
+
+    function closePDFModal() {
+        const modal = document.getElementById('modalPDF');
+        const viewer = document.getElementById('pdfViewer');
+        const loading = document.getElementById('pdfLoading');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+        if (viewer) {
+            if (viewer.src && viewer.src.startsWith('blob:')) URL.revokeObjectURL(viewer.src);
+            viewer.src = '';
+            viewer.style.display = 'none';
+        }
+        if (loading) loading.style.display = 'flex';
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeImgPreview();
+            closePDFModal();
+            closeCatatanDetail();
+            closeUpdateModal();
+        }
+    });
+
+    /* ===== POPUP FUNCTIONS ===== */
+    let popupImages = [];
+    let popupCurrentImg = 0;
+
+    function updatePopupImage() {
+        const img = document.getElementById('popImg');
+        if (!img) return;
+
+        if (popupImages.length > 0) {
+            img.src = popupImages[popupCurrentImg];
+            img.style.cursor = 'pointer';
+            img.title = 'Klik untuk melihat full screen';
+
+            // ✅ Set tinggi maksimal
+            img.style.maxHeight = '50vh';
+            img.style.minHeight = '200px';
+            img.style.objectFit = 'contain';
+            img.style.width = '100%';
+
+            img.onerror = function() {
+                this.onerror = null;
+                this.src = '';
+                this.style.minHeight = '200px';
+                this.style.background = 'linear-gradient(135deg, #1e3a8a, #3b82f6)';
+            };
+        } else {
+            img.src = '';
+            img.style.minHeight = '200px';
+            img.style.background = 'linear-gradient(135deg, #1e3a8a, #3b82f6)';
+        }
+    }
+
+    function changePopImg(dir) {
+        if (popupImages.length <= 1) return;
+        popupCurrentImg = (popupCurrentImg + dir + popupImages.length) % popupImages.length;
+        updatePopupImage();
+    }
+
+    function closePopup() {
+        const container = document.getElementById('popupContainer');
+        const content = document.getElementById('popupContent');
+        if (!container || !content) return;
+
+        content.classList.remove('opacity-100', 'scale-100');
+        content.classList.add('opacity-0', 'scale-95');
+
+        setTimeout(() => {
+            container.classList.add('hidden');
+            container.classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
+
+    /* ===== FULL SCREEN GAMBAR ===== */
+    function openImgFullscreen() {
+        const img = document.getElementById('popImg');
+        const modal = document.getElementById('imgFullModal');
+        const fullImg = document.getElementById('imgFullSrc');
+
+        if (!img || !modal || !fullImg) return;
+
+        fullImg.src = img.src;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeImgFullscreen() {
+        const modal = document.getElementById('imgFullModal');
+        if (!modal) return;
+
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = 'auto';
     }
 
     // Tutup dengan ESC
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
-            closeImgPreview();
+            closeImgFullscreen();
         }
     });
+
+    function showDetailPopup(item) {
+        const container = document.getElementById('popupContainer');
+        const content = document.getElementById('popupContent');
+
+        if (!container || !content) {
+            console.error('Popup container tidak ditemukan!');
+            return;
+        }
+
+        // Reset scroll
+        content.scrollTop = 0;
+
+        // Isi data - SESUAI FORMAT BARU
+        document.getElementById('popTitle').textContent = item.nama_kompetisi || '-';
+        document.getElementById('popNama').textContent = item.nama || '-';
+        document.getElementById('popNim').textContent = item.nim || '-';
+        document.getElementById('popProdi').textContent = item.prodi || '-';
+        document.getElementById('popPembimbing').textContent = item.dosen_pembimbing || '-';
+        document.getElementById('popPenyelenggara').textContent = item.penyelenggara || '-';
+        document.getElementById('popTanggal').textContent = item.tanggal_pelaksanaan || '-';
+        document.getElementById('popTempat').textContent = item.lokasi || '-';
+        document.getElementById('popDeskripsi').textContent = item.deskripsi || 'Tidak ada deskripsi.';
+
+        const elJurusan = document.getElementById('popJurusan');
+        if (elJurusan) elJurusan.textContent = item.jurusan || '-';
+
+        const elLink = document.getElementById('popLink');
+        if (elLink) {
+            if (item.link_pendukung) {
+                elLink.href = item.link_pendukung;
+                elLink.textContent = item.link_pendukung;
+                elLink.classList.remove('hidden');
+            } else {
+                elLink.classList.add('hidden');
+            }
+        }
+
+        // Capaian badge
+        const capEl = document.getElementById('popCapaian');
+        capEl.textContent = item.capaian || '-';
+        capEl.className = 'text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-widest shadow-lg';
+        const cap = (item.capaian || '').toLowerCase();
+        if (cap.includes('1') || cap.includes('pertama')) {
+            capEl.classList.add('bg-yellow-400', 'text-yellow-900');
+        } else if (cap.includes('2') || cap.includes('kedua')) {
+            capEl.classList.add('bg-gray-300', 'text-gray-700');
+        } else if (cap.includes('3') || cap.includes('ketiga')) {
+            capEl.classList.add('bg-orange-400', 'text-orange-900');
+        } else {
+            capEl.classList.add('bg-white', 'text-gray-700');
+        }
+
+        // ✅ Tingkat
+        document.getElementById('popTingkat').textContent = item.tingkat || '-';
+
+        // ✅ Gambar slider
+        const buktis = item.buktis || [];
+        const fotos = buktis.filter(b => b.tipe_file === 'foto');
+        popupImages = fotos.length > 0 ?
+            fotos.map(b => '/storage/' + b.file_path.replace(/\\/g, '/')) :
+            buktis.map(b => '/storage/' + b.file_path.replace(/\\/g, '/'));
+        popupCurrentImg = 0;
+        updatePopupImage();
+
+        // ✅ Tampilkan popup
+        container.classList.remove('hidden');
+        container.classList.add('flex');
+        setTimeout(() => {
+            content.classList.remove('opacity-0', 'scale-95');
+            content.classList.add('opacity-100', 'scale-100');
+        }, 10);
+        document.body.style.overflow = 'hidden';
+    }
 </script>

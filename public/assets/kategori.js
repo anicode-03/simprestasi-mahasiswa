@@ -3,67 +3,59 @@
 // =============================================
 let allPrestasi = [];
 let currentCategory = "Semua";
-let currentImgIndex = 0;
-let currentPopItem = null;
-let popupImages = [];
-let popupCurrentImg = 0;
+let currentPage = 1;
+const perPage = 20;
 
 // =============================================
 // FETCH DATA DARI API
 // =============================================
-console.log('🔄 Memuat data dari API...');
+console.log('🔄 Memuat data kategori...');
 
 fetch('/api/prestasi/all')
-    .then(res => {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-    })
+    .then(res => res.json())
     .then(data => {
         console.log('✅ Data diterima:', data.length, 'prestasi');
         allPrestasi = data;
-        renderCards();
+        renderGrid();
+        updatePagination();
     })
     .catch(err => {
         console.error('❌ Gagal memuat data:', err);
         const grid = document.getElementById('prestasiGrid');
-        if (grid) {
-            grid.innerHTML = '<div class="col-span-full text-center py-12"><i class="fas fa-exclamation-triangle text-4xl text-gray-300 mb-3"></i><p class="text-gray-400">Gagal memuat data dari server</p></div>';
-        }
+        if (grid) grid.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-red-400">Gagal memuat data</p></div>';
     });
 
 // =============================================
-// RENDER CARDS
+// RENDER GRID
 // =============================================
-function renderCards(filterText = "") {
+function renderGrid() {
     const grid = document.getElementById('prestasiGrid');
     if (!grid) return;
-    grid.innerHTML = '';
 
     const filtered = allPrestasi.filter(item => {
-        const matchesSearch = !filterText ||
-            (item.nama || '').toLowerCase().includes(filterText.toLowerCase()) ||
-            (item.nama_kompetisi || '').toLowerCase().includes(filterText.toLowerCase()) ||
-            (item.nim || '').toLowerCase().includes(filterText.toLowerCase()) ||
-            (item.prodi || '').toLowerCase().includes(filterText.toLowerCase());
-
+        const search = document.getElementById('searchInput')?.value?.toLowerCase() || '';
+        const matchesSearch = !search ||
+            (item.nama || '').toLowerCase().includes(search) ||
+            (item.nama_kompetisi || '').toLowerCase().includes(search) ||
+            (item.prodi || '').toLowerCase().includes(search);
         const matchesCategory = (currentCategory === "Semua") || (item.kategori === currentCategory);
         return matchesSearch && matchesCategory;
     });
 
-    // Update counter
-    const resultCount = document.getElementById('resultCount');
-    if (resultCount) {
-        resultCount.innerText = `Menampilkan ${filtered.length} Prestasi`;
-    }
+    const countEl = document.getElementById('countNumber');
+    if (countEl) countEl.textContent = filtered.length;
 
-    if (filtered.length === 0) {
+    const start = (currentPage - 1) * perPage;
+    const pageItems = filtered.slice(start, start + perPage);
+
+    if (pageItems.length === 0) {
         grid.innerHTML = '<div class="col-span-full text-center py-12"><i class="fas fa-folder-open text-4xl text-gray-300 mb-3"></i><p class="text-gray-400">Tidak ada prestasi yang ditemukan</p></div>';
         return;
     }
 
-    grid.innerHTML = filtered.map(item => {
+    grid.innerHTML = pageItems.map(item => {
         const images = item.images || [];
-        const firstImg = images[0];
+        const firstImg = images.find(img => img.tipe_file === 'foto' || ['jpg','jpeg','png','gif','webp'].includes(img.ext || '')) || images[0];
         const isImage = firstImg && ['jpg','jpeg','png','gif','webp'].includes(firstImg.ext || '');
 
         const tl = (item.tingkat || '').toLowerCase();
@@ -72,7 +64,8 @@ function renderCards(filterText = "") {
         const cl = (item.capaian || '').toLowerCase();
         const cb = (cl.includes('1')||cl.includes('pertama')) ? 'bg-yellow-400 text-yellow-900' : (cl.includes('2')||cl.includes('kedua')) ? 'bg-gray-300 text-gray-700' : (cl.includes('3')||cl.includes('ketiga')) ? 'bg-orange-400 text-orange-900' : 'bg-white/90 text-gray-700';
 
-        return `<div class="card-prestasi group bg-white rounded-2xl overflow-hidden cursor-pointer" onclick="showDetail('${item.id}')">
+        return `
+        <div class="card-prestasi group bg-white rounded-2xl overflow-hidden">
             <div class="relative h-44 bg-gray-100 overflow-hidden">
                 ${isImage ? `<img src="${firstImg.url}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${item.nama_kompetisi}" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100\\'><i class=\\'fas fa-trophy text-4xl text-blue-300\\'></i></div>';">` : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100"><i class="fas fa-trophy text-4xl text-blue-300"></i></div>`}
                 <div class="absolute top-3 left-3"><span class="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider ${tb}">${item.tingkat||'N/A'}</span></div>
@@ -85,152 +78,78 @@ function renderCards(filterText = "") {
                 <p class="text-sm font-semibold text-gray-800 leading-snug line-clamp-2 mb-1.5">${item.nama_kompetisi||'-'}</p>
                 <p class="text-[11px] text-gray-400 truncate mb-3"><i class="fas fa-building text-[10px] mr-1"></i>${item.penyelenggara||'-'}</p>
                 <div class="flex items-center justify-between"><span class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-bold">${item.kategori||'-'}</span><span class="text-[10px] text-gray-400 font-medium"><i class="far fa-calendar-alt mr-1"></i>${item.tahun||'-'}</span></div>
-                <button onclick="event.stopPropagation();showDetail('${item.id}')" class="mt-3 w-full bg-blue-main hover:bg-blue-900 text-white py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all"><i class="fas fa-eye mr-1.5"></i> Lihat Detail</button>
+                <button onclick="showDetail('${item.id}')" class="mt-3 w-full bg-blue-main hover:bg-blue-900 text-white py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all">Lihat Detail</button>
             </div>
         </div>`;
     }).join('');
 }
 
 // =============================================
-// FILTER KATEGORI
+// FILTER
 // =============================================
-function setCategory(category, btnElement) {
-    currentCategory = category;
-    document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.classList.remove('tab-active');
-        btn.classList.add('text-gray-400');
-    });
-    btnElement.classList.add('tab-active');
-    btnElement.classList.remove('text-gray-400');
-    renderCards(document.getElementById('searchInput')?.value || '');
-}
-
-// =============================================
-// POPUP DETAIL (FETCH DARI API)
-// =============================================
-function showDetail(id) {
-    console.log('🔍 Membuka detail ID:', id);
-    
-    fetch(`/prestasi/${id}/detail-public`)
-        .then(res => {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-        })
-        .then(data => {
-            console.log('✅ Detail diterima:', data);
-            
-            document.getElementById('popTitle').textContent = data.nama_kompetisi || '-';
-            document.getElementById('popCapaian').textContent = data.capaian || '-';
-            document.getElementById('popTingkat').textContent = data.tingkat || '-';
-            document.getElementById('popNama').textContent = data.nama || '-';
-            document.getElementById('popNim').textContent = data.nim || '-';
-            document.getElementById('popProdi').textContent = data.prodi || '-';
-            document.getElementById('popPembimbing').textContent = data.dosen_pembimbing || '-';
-            document.getElementById('popPenyelenggara').textContent = data.penyelenggara || '-';
-            document.getElementById('popTanggal').textContent = data.tanggal_pelaksanaan || '-';
-            document.getElementById('popTempat').textContent = data.lokasi || '-';
-            document.getElementById('popDeskripsi').textContent = data.deskripsi || '-';
-
-            // Badge capaian
-            const capEl = document.getElementById('popCapaian');
-            capEl.className = 'text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-widest shadow-lg';
-            const cap = (data.capaian || '').toLowerCase();
-            if (cap.includes('1')||cap.includes('pertama')) capEl.classList.add('bg-yellow-400','text-yellow-900');
-            else if (cap.includes('2')||cap.includes('kedua')) capEl.classList.add('bg-gray-300','text-gray-700');
-            else if (cap.includes('3')||cap.includes('ketiga')) capEl.classList.add('bg-orange-400','text-orange-900');
-            else capEl.classList.add('bg-white','text-gray-700');
-
-            // Gambar slider
-            const fotos = (data.buktis || []).filter(b => b.tipe_file === 'foto');
-            popupImages = fotos.length > 0 ? fotos.map(b => b.file_path) : (data.buktis || []).map(b => b.file_path);
-            popupCurrentImg = 0;
-            updatePopupImage();
-
-            // Tampilkan popup
-            const container = document.getElementById('popupContainer');
-            const content = document.getElementById('popupContent');
-            container.classList.remove('hidden');
-            container.classList.add('flex');
-            setTimeout(() => {
-                content.classList.remove('opacity-0','scale-95');
-                content.classList.add('opacity-100','scale-100');
-            }, 10);
-            document.body.style.overflow = 'hidden';
-        })
-        .catch(err => {
-            console.error('❌ Gagal memuat detail:', err);
-            alert('Gagal memuat detail prestasi.');
-        });
-}
-
-function updatePopupImage() {
-    const img = document.getElementById('popImg');
-    if (popupImages.length > 0) {
-        img.src = popupImages[popupCurrentImg];
-        img.onerror = function() { this.onerror = null; this.src = ''; };
-    }
-}
-
-function changePopImg(dir) {
-    if (popupImages.length <= 1) return;
-    popupCurrentImg = (popupCurrentImg + dir + popupImages.length) % popupImages.length;
-    updatePopupImage();
-}
-
-function closePopup() {
-    const container = document.getElementById('popupContainer');
-    const content = document.getElementById('popupContent');
-    if (!container || !content) return;
-    content.classList.remove('opacity-100','scale-100');
-    content.classList.add('opacity-0','scale-95');
-    setTimeout(() => {
-        container.classList.add('hidden');
-        container.classList.remove('flex');
-        document.body.style.overflow = 'auto';
-    }, 300);
-}
-
-// =============================================
-// SEARCH
-// =============================================
-function handleSearch() {
-    renderCards(document.getElementById('searchInput')?.value || '');
-}
-
 function filterItems() {
-    handleSearch();
+    currentPage = 1;
+    renderGrid();
+    updatePagination();
+}
+
+function setCategory(cat, btn) {
+    currentCategory = cat;
+    document.querySelectorAll('.cat-btn').forEach(b => { b.classList.remove('tab-active'); b.classList.add('text-gray-400'); });
+    btn.classList.add('tab-active');
+    btn.classList.remove('text-gray-400');
+    filterItems();
 }
 
 // =============================================
-// SWIPER QUOTE
+// PAGINATION
 // =============================================
-function initSwiper() {
-    const quoteSlider = document.querySelector('.quote-slider');
-    if (quoteSlider && typeof Swiper !== 'undefined') {
-        new Swiper('.quote-slider', {
-            loop: true,
-            autoplay: { delay: 4000 },
-            pagination: { el: '.swiper-pagination', clickable: true },
-            spaceBetween: 30,
-        });
-    }
-}
-
-// =============================================
-// INIT
-// =============================================
-window.addEventListener('load', () => {
-    initSwiper();
-    
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput) {
-        searchInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') handleSearch();
-        });
-    }
-    
-    // Tutup popup dengan ESC
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closePopup();
+function updatePagination() {
+    const filtered = allPrestasi.filter(item => {
+        const search = document.getElementById('searchInput')?.value?.toLowerCase() || '';
+        const matchesSearch = !search ||
+            (item.nama || '').toLowerCase().includes(search) ||
+            (item.nama_kompetisi || '').toLowerCase().includes(search) ||
+            (item.prodi || '').toLowerCase().includes(search);
+        const matchesCategory = (currentCategory === "Semua") || (item.kategori === currentCategory);
+        return matchesSearch && matchesCategory;
     });
-});
+
+    const totalPages = Math.ceil(filtered.length / perPage);
+    const container = document.getElementById('paginationContainer');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const pageInfo = document.getElementById('pageInfo');
+
+    if (!container) return;
+
+    if (filtered.length <= perPage) {
+        container.classList.add('hidden');
+    } else {
+        container.classList.remove('hidden');
+        pageInfo.textContent = `Halaman ${currentPage} dari ${totalPages}`;
+        btnPrev.disabled = currentPage === 1;
+        btnNext.disabled = currentPage === totalPages;
+    }
+}
+
+function prevPage() {
+    if (currentPage > 1) {
+        currentPage--;
+        renderGrid();
+        updatePagination();
+    }
+}
+
+function nextPage() {
+    const filtered = allPrestasi.filter(item => {
+        const search = document.getElementById('searchInput')?.value?.toLowerCase() || '';
+        return !search || (item.nama || '').toLowerCase().includes(search) || (item.nama_kompetisi || '').toLowerCase().includes(search) || (item.prodi || '').toLowerCase().includes(search);
+    });
+    const totalPages = Math.ceil(filtered.length / perPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderGrid();
+        updatePagination();
+    }
+}

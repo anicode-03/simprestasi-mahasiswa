@@ -2,7 +2,6 @@
 
 @section('title', 'Login')
 
-{{-- ─── Sisi Kiri ─── --}}
 @section('left_content')
     <h2 class="text-3xl font-bold mb-8 leading-tight">
         Selamat Datang Kembali<br>
@@ -19,8 +18,14 @@
     </p>
 @endsection
 
-{{-- ─── Sisi Kanan ─── --}}
 @section('right_content')
+    {{-- Tombol X Kembali ke Beranda --}}
+    <a href="{{ url('/') }}"
+       class="close-btn"
+       title="Kembali ke Beranda">
+        <i class="fas fa-times"></i>
+    </a>
+
     {{-- Toggle Login / Sign Up --}}
     <div class="flex justify-center">
         <div class="auth-toggle">
@@ -35,7 +40,6 @@
         <p class="text-gray-500 font-medium">Silakan masukkan akun SSO Anda.</p>
     </div>
 
-    {{-- Pesan Sukses Setelah Registrasi --}}
     @if (session('success'))
         <div class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-xl shadow-sm flex items-center">
             <i class="fas fa-check-circle text-green-500 mr-3"></i>
@@ -43,7 +47,6 @@
         </div>
     @endif
 
-    {{-- Status Bawaan Breeze (Lupa Password, dll) --}}
     @if (session('status'))
         <div class="mb-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-xl shadow-sm flex items-center">
             <i class="fas fa-info-circle text-blue-500 mr-3"></i>
@@ -51,7 +54,6 @@
         </div>
     @endif
 
-    {{-- Pesan Error --}}
     @if ($errors->any())
         <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl shadow-sm">
             <div class="flex items-center mb-2">
@@ -66,11 +68,9 @@
         </div>
     @endif
 
-    {{-- Form Login --}}
     <form action="{{ route('login') }}" method="POST">
         @csrf
 
-        {{-- Email --}}
         <div>
             <label class="block text-sm font-bold text-gray-700 mb-1">Email Institusi</label>
             <div class="input-group relative">
@@ -97,7 +97,6 @@
             </div>
         </div>
 
-        {{-- Remember Me & Lupa Password --}}
         <div class="flex items-center justify-between mt-4 mb-8">
             <div class="flex items-center">
                 <input type="checkbox"

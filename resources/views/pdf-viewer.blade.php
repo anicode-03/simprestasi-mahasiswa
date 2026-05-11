@@ -1,4 +1,3 @@
-{{-- resources/views/pdf-viewer.blade.php --}}
 <!DOCTYPE html>
 <html>
 <head>

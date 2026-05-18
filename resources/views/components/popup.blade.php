@@ -99,9 +99,10 @@
                             </div>
                             <div>
                                 <label class="text-[10px] text-gray-400 font-bold uppercase block mb-1">Status</label>
-                                <span
-                                    class="inline-flex items-center text-[10px] font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded">
-                                    <i class="fa fa-check-circle mr-1"></i> Terverifikasi
+                                <span id="popStatusBadge"
+                                    class="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded">
+                                    <i id="popStatusIcon" class="fa mr-1"></i>
+                                    <span id="popStatusText">-</span>
                                 </span>
                             </div>
                         </div>
@@ -118,10 +119,10 @@
 
                 {{-- Tombol --}}
                 <div class="mt-10 flex flex-col md:flex-row justify-center gap-4">
-                    <button
+                    {{-- <button
                         class="px-8 py-3 bg-[#1e3a8a] text-white font-bold rounded-xl hover:bg-blue-900 transition-all shadow-lg flex items-center justify-center">
                         <i class="fa fa-download mr-2"></i> Unduh Sertifikat
-                    </button>
+                    </button> --}}
                     <button onclick="closePopup()"
                         class="px-8 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition-all">Kembali</button>
                 </div>
@@ -129,7 +130,7 @@
         </div>
     </div>
 
-    {{-- ✅ MODAL FULL SCREEN GAMBAR --}}
+    {{-- MODAL FULL SCREEN GAMBAR --}}
     <div id="imgFullModal" class="fixed inset-0 z-[99999] hidden" style="background: rgba(0, 0, 0, 0.95);"
         onclick="closeImgFullscreen()">
         <button onclick="closeImgFullscreen()"

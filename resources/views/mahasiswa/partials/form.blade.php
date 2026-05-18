@@ -184,7 +184,7 @@
                 </label>
                 <textarea id="deskripsi" name="deskripsi" maxlength="1000" rows="3" placeholder="Ceritakan secara singkat..."
                     class="w-full px-5 py-3.5 bg-slate-50 border @error('deskripsi') border-red-400 bg-red-50 @else border-slate-200 @enderror rounded-2xl text-sm font-medium focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-y"
-                    oninput="updateDeskripsCounter(this)">{{ old('deskripsi') }}</textarea>
+                    oninput="updateDeskripCounter(this)">{{ old('deskripsi') }}</textarea>
                 <div class="flex justify-between items-center mt-1 px-1">
                     @error('deskripsi')<p class="text-red-500 text-xs">{{ $message }}</p>@enderror
                     <span id="deskripsi-counter" class="text-[11px] font-semibold text-slate-400 ml-auto">{{ strlen(old('deskripsi', '')) }} / 1000</span>

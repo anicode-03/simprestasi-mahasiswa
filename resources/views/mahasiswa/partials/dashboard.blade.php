@@ -9,27 +9,23 @@
             <div class="text-center w-full">
                 <h2 class="text-2xl font-black text-slate-800 tracking-wide uppercase">{{ Auth::user()->name }}</h2>
                 <div class="flex items-center justify-center gap-2 mt-2">
-                    <span
-                        class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-bold border border-blue-100 uppercase tracking-widest">
+                    <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-bold border border-blue-100 uppercase tracking-widest">
                         {{ Auth::user()->mahasiswa->nim ?? 'N/A' }}
                     </span>
                 </div>
                 <div class="grid grid-cols-2 gap-4 mt-8">
                     <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                         <span class="text-[10px] text-slate-400 font-bold uppercase block mb-1">Jurusan</span>
-                        <span
-                            class="text-sm font-bold text-slate-700">{{ Auth::user()->mahasiswa->jurusan ?? '-' }}</span>
+                        <span class="text-sm font-bold text-slate-700">{{ Auth::user()->mahasiswa->jurusan ?? '-' }}</span>
                     </div>
                     <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                         <span class="text-[10px] text-slate-400 font-bold uppercase block mb-1">Prodi</span>
-                        <span
-                            class="text-sm font-bold text-slate-700">{{ Auth::user()->mahasiswa->prodi ?? '-' }}</span>
+                        <span class="text-sm font-bold text-slate-700">{{ Auth::user()->mahasiswa->prodi ?? '-' }}</span>
                     </div>
                 </div>
                 <div class="mt-8 pt-8 border-t border-slate-100 flex items-center justify-center gap-3">
                     <img src="{{ asset('assets/img/logo.png') }}" alt="Logo Polije" class="w-8">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-[0.3em]">Politeknik Negeri
-                        Jember</span>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-[0.3em]">Politeknik Negeri Jember</span>
                 </div>
             </div>
         </div>
@@ -48,8 +44,7 @@
                 </a>
             </div>
             <div class="podium-container">
-                <svg viewBox="0 0 200 120" class="w-full max-w-[150px]" role="img"
-                    aria-label="Ilustrasi podium juara">
+                <svg viewBox="0 0 200 120" class="w-full max-w-[150px]" role="img" aria-label="Ilustrasi podium juara">
                     <rect x="75" y="40" width="50" height="60" fill="#e2e8f0" rx="4" />
                     <rect x="25" y="60" width="50" height="40" fill="#cbd5e1" rx="4" />
                     <rect x="125" y="70" width="50" height="30" fill="#94a3b8" rx="4" />
@@ -62,31 +57,53 @@
             </div>
             <div class="scroll-area">
                 @forelse($prestasiDashboard as $riwayat)
-                    <div
-                        class="group relative flex gap-4 p-4 rounded-2xl hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-all mb-3">
-                        <div
-                            class="flex-shrink-0 w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-500">
-                            <i class="fas fa-award text-2xl" aria-hidden="true"></i>
+                    @php
+                        $capaianNama = strtolower($riwayat->capaian->nama_capaian ?? '');
+                        
+                        if (str_contains($capaianNama, '1') || str_contains($capaianNama, 'pertama')) {
+                            $badgeClass = 'badge-rank badge-gold';
+                            $iconBg = 'bg-yellow-100 text-yellow-600';
+                            $iconFa = 'fa-trophy';
+                        } elseif (str_contains($capaianNama, '2') || str_contains($capaianNama, 'kedua')) {
+                            $badgeClass = 'badge-rank badge-silver';
+                            $iconBg = 'bg-slate-200 text-slate-600';
+                            $iconFa = 'fa-medal';
+                        } elseif (str_contains($capaianNama, '3') || str_contains($capaianNama, 'ketiga')) {
+                            $badgeClass = 'badge-rank badge-bronze';
+                            $iconBg = 'bg-orange-100 text-orange-600';
+                            $iconFa = 'fa-medal';
+                        } elseif (str_contains($capaianNama, 'finalis')) {
+                            $badgeClass = 'bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-[10px] font-bold';
+                            $iconBg = 'bg-blue-50 text-blue-500';
+                            $iconFa = 'fa-star';
+                        } else {
+                            $badgeClass = 'bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-[10px] font-bold';
+                            $iconBg = 'bg-indigo-50 text-indigo-500';
+                            $iconFa = 'fa-award';
+                        }
+                    @endphp
+                    
+                    <div class="group relative flex gap-4 p-4 rounded-2xl hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-all mb-3">
+                        <div class="flex-shrink-0 w-12 h-12 {{ $iconBg }} rounded-xl flex items-center justify-center text-xl">
+                            <i class="fas {{ $iconFa }}"></i>
                         </div>
                         <div class="flex-1">
                             <div class="flex items-center gap-2 mb-1">
-                                {{-- Mengambil data dari relasi model --}}
-                                <span
-                                    class="badge-rank badge-gold">{{ $riwayat->capaian->nama_capaian ?? 'N/A' }}</span>
+                                <span class="{{ $badgeClass }}">
+                                    {{ $riwayat->capaian->nama_capaian ?? 'N/A' }}
+                                </span>
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
                                     {{ $riwayat->tingkat->nama_tingkat ?? 'N/A' }}
                                 </span>
                             </div>
-                            <h4 class="font-bold text-slate-800 text-sm leading-snug">{{ $riwayat->nama_kompetisi }}
-                            </h4>
+                            <h4 class="font-bold text-slate-800 text-sm leading-snug">{{ $riwayat->nama_kompetisi }}</h4>
                             <p class="text-xs text-slate-500 mt-1">
                                 {{ $riwayat->penyelenggara }} • {{ $riwayat->lokasi }}
                                 ({{ \Carbon\Carbon::parse($riwayat->tanggal_pelaksanaan)->format('Y') }})
                             </p>
                             <div class="mt-2">
-                                <span
-                                    class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md 
-                        {{ $riwayat->status == 'disetujui' ? 'bg-green-100 text-green-600' : 'bg-amber-100 text-amber-600' }}">
+                                <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md 
+                                    {{ $riwayat->status == 'disetujui' ? 'bg-green-100 text-green-600' : 'bg-amber-100 text-amber-600' }}">
                                     {{ $riwayat->status }}
                                 </span>
                             </div>
@@ -100,6 +117,5 @@
                 @endforelse
             </div>
         </div>
-    </div>
     </div>
 </section>

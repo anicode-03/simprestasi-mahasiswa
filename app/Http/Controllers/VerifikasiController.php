@@ -8,14 +8,11 @@ use Illuminate\Support\Facades\Auth;
 
 class VerifikasiController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
         $prestasiPending = Prestasi::with(['mahasiswa.user', 'kategori', 'tingkat', 'capaian', 'buktis'])
             ->where('status', 'pending')
-            ->orderBy('created_at', 'desc')
+            ->orderBy('created_at', 'desc') 
             ->get();
 
         return view('admin.verifikasi.index', compact('prestasiPending'));

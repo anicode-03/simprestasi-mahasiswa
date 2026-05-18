@@ -56,10 +56,6 @@
 
     @if ($errors->any())
         <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl shadow-sm">
-            <div class="flex items-center mb-2">
-                <i class="fas fa-exclamation-circle text-red-500 mr-2"></i>
-                <span class="text-sm font-bold text-red-800">Ups! Terjadi kesalahan:</span>
-            </div>
             <ul class="list-disc list-inside text-xs text-red-700 space-y-1 ml-1">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -71,6 +67,7 @@
     <form action="{{ route('login') }}" method="POST">
         @csrf
 
+        {{-- Email --}}
         <div>
             <label class="block text-sm font-bold text-gray-700 mb-1">Email Institusi</label>
             <div class="input-group relative">
@@ -85,15 +82,21 @@
             </div>
         </div>
 
+        {{-- ✅ Kata Sandi dengan Tombol Mata --}}
         <div class="mt-4">
             <label class="block text-sm font-bold text-gray-700 mb-1">Kata Sandi</label>
             <div class="input-group relative">
                 <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
                 <input type="password"
+                       id="password"
                        name="password"
-                       class="input-field pl-11 w-full p-3 border rounded-xl focus:ring-2 focus:ring-blue-900"
+                       class="input-field pl-11 pr-12 w-full p-3 border rounded-xl focus:ring-2 focus:ring-blue-900"
                        placeholder="••••••••••••"
                        required>
+                {{-- ✅ Tombol Mata --}}
+                <i class="fas fa-eye password-toggle" 
+                   onclick="togglePassword('password', this)">
+                </i>
             </div>
         </div>
 

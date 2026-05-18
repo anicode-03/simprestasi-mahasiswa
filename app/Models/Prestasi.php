@@ -18,7 +18,7 @@ class Prestasi extends Model
         'lokasi',
         'tanggal_pelaksanaan',
         'link_pendukung',
-        'deskripsi',          // pastikan ini ada
+        'deskripsi', 
         'status',
         'catatan_admin',
         'verified_by',

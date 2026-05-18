@@ -14,7 +14,12 @@
 
                 <a href="{{ url('/') }}#tentang" id="nav-tentang"
                     class="nav-link text-blue-100 hover:text-white font-bold text-xs tracking-widest transition-all">
-                    TENTANG SIMPRESMA-POLIJE
+                    TENTANG 
+                </a>
+
+                <a href="{{ url('/kategori') }}"
+                    class="nav-link {{ Request::is('kategori') ? 'active' : '' }} text-blue-100 hover:text-white font-bold text-xs tracking-widest transition-all">
+                    GALERI
                 </a>
 
                 <a href="{{ url('/kontak') }}"

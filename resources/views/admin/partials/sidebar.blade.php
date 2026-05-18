@@ -31,14 +31,14 @@
             class="nav-link flex items-center space-x-4 py-4 px-6 opacity-70 hover:opacity-100">
             <i class="fas fa-user-graduate"></i><span>Data Mahasiswa</span>
         </a>
-        <a href="#" onclick="switchTab('Data Jurusan')"
+        {{-- <a href="#" onclick="switchTab('Data Jurusan')"
             class="nav-link flex items-center space-x-4 py-4 px-6 opacity-70 hover:opacity-100">
             <i class="fas fa-university"></i><span>Data Jurusan</span>
         </a>
         <a href="#" onclick="switchTab('Kategori')"
             class="nav-link flex items-center space-x-4 py-4 px-6 opacity-70 hover:opacity-100">
             <i class="fas fa-tags"></i><span>Kategori</span>
-        </a>
+        </a> --}}
     </nav>
 
     <div class="logoutSystem p-6 -mb-10 -ml-5 flex items-center gap-2">

@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-class KontakController extends Controller // Dia otomatis extends Base Controller tadi
+class KontakController extends Controller
 {
     public function index()
     {
-        return view('kontak'); // Ini akan memanggil resources/views/kontak.blade.php
+        return view('kontak');
     }
 }

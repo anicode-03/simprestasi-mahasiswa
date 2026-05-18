@@ -956,11 +956,21 @@
     @include('mahasiswa.partials.confirm-modal')
     @include('mahasiswa.partials.avatar')
     @include('mahasiswa.partials.sidebar')
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/dashboard-mahasiswa.js') }}"></script>
 
     <main class="ml-[5px] flex-1 p-10 h-screen flex flex-col gap-6 min-h-0 overflow-hidden">
         @include('mahasiswa.partials.header')
         @yield('sections')
     </main>
+
+    @if (session('success') || session('error') || session('warning'))
+        <div id="session-notification"
+            data-type="{{ session('success') ? 'success' : (session('error') ? 'error' : 'warning') }}"
+            data-message="{{ session('success') ?? (session('error') ?? session('warning')) }}" style="display: none;">
+        </div>
+    @endif
+
 
     @stack('modals')
     @include('mahasiswa.partials.scripts')

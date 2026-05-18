@@ -1,5 +1,4 @@
 <script>
-    /* ===== DATA CATATAN (DARI SERVER) ===== */
     const catatanData = @json($prestasi->pluck('catatan_admin', 'id')->filter());
     const prestasiStatusData = @json($prestasi->pluck('status', 'id'));
     const prestasiWaktuData = @json($prestasi->pluck('verified_at', 'id')->filter());

@@ -8,12 +8,12 @@
                 prestasi baru mahasiswa.
             </p>
         </div>
-        <div class="flex space-x-3">
+        {{-- <div class="flex space-x-3">
             <button onclick="loadVerifikasiData()"
                 class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all flex items-center space-x-2">
                 <i class="fas fa-sync-alt"></i> <span>Refresh</span>
             </button>
-        </div>
+        </div> --}}
     </div>
 
     <div id="verifikasiContainer" class="grid grid-cols-1 gap-8">

@@ -1,4 +1,3 @@
-{{-- resources/views/components/sidebar-admin.blade.php --}}
 <aside class="sidebar w-72 flex flex-col py-8 pl-6 text-white shrink-0">
     <div class="p-8">
         <div class="flex items-center -ml-5 -mt-8">

@@ -139,9 +139,7 @@
     </div>
 </div>
 
-{{-- ============================================= --}}
 {{-- MODAL PREVIEW GAMBAR (SAMA SEPERTI ADMIN) --}}
-{{-- ============================================= --}}
 <div id="imgPreviewModal" class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4"
     style="background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px);" onclick="closeImgPreview()">
     <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col" 
@@ -183,9 +181,7 @@
     </div>
 </div>
 
-{{-- ============================================= --}}
 {{-- MODAL PDF VIEWER (SAMA SEPERTI ADMIN) --}}
-{{-- ============================================= --}}
 <div id="modalPDF" class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4"
     style="background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px);" onclick="closePDFModal()">
     <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col" 

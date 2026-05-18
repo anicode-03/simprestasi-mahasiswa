@@ -6,7 +6,7 @@
                     <img src="{{ asset('assets/img/logo.png') }}" class="w-10 h-10 object-contain" alt="Polije Logo">
                 </div>
             </div>
-            <div class="ml-1">
+            <div class="">
                 <h1 class="font-extrabold text-sm tracking-tight leading-none text-white">SIMPRESMA</h1>
                 <p class="text-[10px] text-blue-200 font-medium tracking-widest uppercase mt-1">Politeknik Negeri Jember
                 </p>

@@ -128,22 +128,22 @@
                                 <span
                                     class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $badge }}">{{ $text }}</span>
                             </td>
-                            {{-- Catatan --}}
+                            {{-- Catatan - Ikon selalu muncul di tengah --}}
                             <td class="px-3 py-3 text-center">
                                 @if ($item->catatan_admin && in_array($item->status, ['revisi', 'ditolak']))
                                     <button onclick="showCatatanDetail(event, '{{ $item->id }}')"
-                                        class="w-8 h-8 flex items-center justify-center rounded-lg text-amber-500 hover:bg-amber-50 transition-all"
+                                        class="w-8 h-8 flex items-center justify-center rounded-lg text-amber-500 hover:bg-amber-50 transition-all mx-auto"
                                         title="Lihat catatan admin">
-                                        <i class="fas fa-sticky-note"></i>
+                                        <i class="fas fa-sticky-note text-base"></i>
                                     </button>
                                 @else
                                     <span class="text-slate-300">-</span>
                                 @endif
                             </td>
-                            {{-- Aksi --}}
+                            {{-- Aksi - Semua tombol muncul, yang tidak bisa diakses dalam keadaan disabled --}}
                             <td class="px-3 py-3">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    {{-- Lihat Detail --}}
+                                    {{-- Lihat Detail (selalu aktif) --}}
                                     <button type="button" data-detail="{{ base64_encode(json_encode($detailData)) }}"
                                         onclick="showDetailPopup(JSON.parse(atob(this.getAttribute('data-detail'))))"
                                         class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all"
@@ -151,28 +151,35 @@
                                         <i class="fas fa-eye"></i>
                                     </button>
 
-                                    {{-- Update --}}
-                                    @if (in_array($item->status, ['revisi', 'pending']))
-                                        <button type="button"
-                                            data-update="{{ base64_encode(json_encode($updateData)) }}"
-                                            onclick="openUpdateModal(JSON.parse(atob(this.getAttribute('data-update'))))"
-                                            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all"
-                                            title="Update">
-                                            <i class="fas fa-pen"></i>
-                                        </button>
-                                    @endif
+                                    {{-- Update (disabled jika status disetujui atau ditolak) --}}
+                                    @php
+                                        $canUpdate = in_array($item->status, ['revisi', 'pending']);
+                                    @endphp
+                                    <button type="button" data-update="{{ base64_encode(json_encode($updateData)) }}"
+                                        onclick="{{ $canUpdate ? 'openUpdateModal(JSON.parse(atob(this.getAttribute(\'data-update\'))))' : 'return false;' }}"
+                                        class="w-8 h-8 flex items-center justify-center rounded-lg transition-all {{ $canUpdate ? 'text-slate-400 hover:text-blue-500 hover:bg-blue-50 cursor-pointer' : 'text-slate-300 cursor-not-allowed opacity-50' }}"
+                                        title="{{ $canUpdate ? 'Update' : 'Tidak dapat diupdate (status ' . $item->status . ')' }}"
+                                        {{ !$canUpdate ? 'disabled' : '' }}>
+                                        <i class="fas fa-pen"></i>
+                                    </button>
 
-                                    {{-- Hapus --}}
-                                    @if ($item->status !== 'disetujui')
-                                        <form action="{{ route('mahasiswa.prestasi.destroy', $item->id) }}"
-                                            method="POST" onsubmit="return confirm('Hapus prestasi ini?');">
-                                            @csrf @method('DELETE')
-                                            <button type="submit"
-                                                class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all"
-                                                title="Hapus">
-                                                <i class="fas fa-trash-alt"></i>
-                                            </button>
-                                        </form>
+                                    {{-- Hapus (disabled jika status disetujui) --}}
+                                    @php
+                                        $canDelete = $item->status !== 'disetujui';
+                                    @endphp
+                                    @if ($canDelete)
+                                        <button type="button"
+                                            onclick="confirmDeletePrestasi('{{ route('mahasiswa.prestasi.destroy', $item->id) }}', '{{ addslashes($item->nama_kompetisi) }}', '{{ $item->status }}')"
+                                            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all transform hover:scale-110 duration-200"
+                                            title="Hapus Prestasi">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    @else
+                                        <button type="button"
+                                            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 cursor-not-allowed opacity-50"
+                                            title="Tidak dapat dihapus (status sudah disetujui)" disabled>
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
                                     @endif
                                 </div>
                             </td>
